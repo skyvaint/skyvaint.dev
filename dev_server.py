@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlparse
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = 8417
 LIVE = "--live" in sys.argv
-TYPES = {"Full game", "UI frames", "Scripting system", "Liveops", "Investment", "Other"}
+TYPES = {"Full game", "UI frames", "Scripting system", "Liveops", "Investment", "Studio role", "Other"}
 
 
 def load_env():
@@ -69,6 +69,26 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(200, {"games": out})
             except Exception:
                 return self.send_json(502, {"error": "Roblox didn't answer."})
+        rng = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
+        path = self.translate_path(self.path)
+        if rng and os.path.isfile(path):
+            size = os.path.getsize(path)
+            start, end = int(rng[1]), min(int(rng[2] or size - 1), size - 1)
+            if start > end:
+                return self.send_error(416)
+            self.send_response(206)
+            self.send_header("Content-Type", self.guess_type(path))
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            self.send_header("Content-Length", str(end - start + 1))
+            self.end_headers()
+            with open(path, "rb") as f:
+                f.seek(start)
+                try:
+                    self.wfile.write(f.read(end - start + 1))
+                except ConnectionError:
+                    pass  # the browser cancelled the clip
+            return
         return super().do_GET()
 
     def do_POST(self):

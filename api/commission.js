@@ -2,7 +2,7 @@
 // The webhook URL lives only in the DISCORD_WEBHOOK_URL environment variable
 // (Vercel → Project → Settings → Environment Variables, or .env locally).
 
-const TYPES = ["Full game", "UI frames", "Scripting system", "Liveops", "Investment", "Other"];
+const TYPES = ["Full game", "UI frames", "Scripting system", "Liveops", "Investment", "Studio role", "Other"];
 const ALLOWED_ORIGINS = [/^https:\/\/(www\.)?skyvaint\.com$/, /^https:\/\/[\w-]+\.vercel\.app$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = 3;

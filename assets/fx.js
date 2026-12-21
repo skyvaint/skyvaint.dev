@@ -263,7 +263,7 @@
     W = innerWidth; H = innerHeight;
     canvas.width = W * DPR; canvas.height = H * DPR;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    const want = Math.round(Math.min(160, (W * H) / 9000));
+    const want = Math.round(Math.min(90, (W * H) / 16000));
     while (sparks.length < want) sparks.push(spawn(true));
     sparks.length = want;
   }
@@ -273,7 +273,7 @@
     return {
       x: Math.random() * W,
       y: anywhere ? Math.random() * H : H + 20,
-      r: hot ? 1.4 + Math.random() * 1.6 : .5 + Math.random() * 1.1,
+      r: hot ? .9 + Math.random() * .8 : .5 + Math.random() * 1.1,
       vy: -(.25 + Math.random() * (hot ? 1.6 : .7)),
       vx: (Math.random() - .5) * .25,
       wob: Math.random() * Math.PI * 2,
@@ -311,14 +311,10 @@
       if (p.y < -20 || p.y > H + 40 || p.x < -20 || p.x > W + 20) { sparks[i] = spawn(false); if (scrollV < -2) sparks[i].y = -10; continue; }
       const flick = .55 + Math.sin(p.wob * 3) * .45;
       const stretch = Math.min(8, Math.max(1, Math.abs(p.vy - scrollV * .15 * p.r) * 3));
-      ctx.fillStyle = `hsla(0, 0%, ${p.hot ? 100 : 80}%, ${(p.hot ? .9 : .45) * flick})`;
+      ctx.fillStyle = `hsla(0, 0%, ${p.hot ? 100 : 80}%, ${(p.hot ? .7 : .35) * flick})`;
       ctx.beginPath();
       ctx.ellipse(p.x, p.y, p.r, p.r * stretch, 0, 0, Math.PI * 2);
       ctx.fill();
-      if (p.hot) {
-        ctx.fillStyle = `hsla(0, 0%, 100%, ${.07 * flick})`;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 7, 0, Math.PI * 2); ctx.fill();
-      }
     }
 
     // afterimage cursor trail

@@ -62,88 +62,115 @@ function youtubeId(value) {
 const isVideoFile = (v) => /\.(mp4|webm)$/i.test(v || "");
 
 /* ==========================================================================
+   Clips: muted loops that load and play only while they are on screen.
+   ========================================================================== */
+const clipsInView = new Set();
+function playClip(v) {
+  if (!v.src && v.dataset.src) v.src = v.dataset.src;
+  v.play().catch(() => {});
+}
+const clipObserver = new IntersectionObserver((entries) => {
+  for (const { target: v, isIntersecting } of entries) {
+    if (isIntersecting) { clipsInView.add(v); if (!FX.motionOff() && !v.userPaused) playClip(v); }
+    else { clipsInView.delete(v); v.pause(); }
+  }
+}, { threshold: .3 });
+function syncClips() { for (const v of clipsInView) FX.motionOff() || v.userPaused ? v.pause() : playClip(v); }
+function makeClip(src, label, poster) {
+  const v = el("video");
+  Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none" });
+  v.dataset.src = src;
+  v.poster = poster || src.replace(/\.(mp4|webm)$/i, ".webp");
+  if (label) v.setAttribute("aria-label", label); else v.setAttribute("aria-hidden", "true");
+  clipObserver.observe(v);
+  return v;
+}
+async function copyText(text, button, done) {
+  const label = $("span", button), before = button.dataset.label || label.textContent;
+  button.dataset.label = before;
+  try { await navigator.clipboard.writeText(text); label.textContent = done; }
+  catch { label.textContent = "Couldn’t copy"; }
+  clearTimeout(button._t);
+  button._t = setTimeout(() => { label.textContent = before; }, 2000);
+}
+
+/* ==========================================================================
    Games
    ========================================================================== */
 const gameRefs = new Map();
 // Roblox thumbnails saved in assets/games/<universeId>-<n>.webp (set `thumbs` if a game has fewer than 3)
 const thumbsOf = (g) => Array.from({ length: g.thumbs || 3 }, (_, i) => `assets/games/${g.universeId}-${i + 1}.webp`);
 
-/* Upcoming game: banner, UPCOMING badge, Invest + follow buttons, no stats. */
-function renderUpcoming(g, grid) {
-  const card = el("article", "game-card is-upcoming reveal");
-  const inner = el("div", "game-inner");
-  const media = el("div", "game-media");
+/* Upcoming game: full-width banner, clips, Invest + follow buttons, no stats. */
+function renderUpcoming(g) {
+  const card = el("article", "spot");
+  const media = el("div", "spot-media");
   media.dataset.cursor = "Invest";
   const img = el("img"); img.src = g.banner; img.alt = `${g.name} banner`; img.loading = "lazy"; img.decoding = "async";
-  media.append(img, el("span", "upcoming-tag", "Upcoming"));
-  const swoosh = el("img", "swoosh"); swoosh.src = "assets/vfx/swoosh.webp"; swoosh.alt = ""; swoosh.loading = "lazy";
-  media.append(swoosh);
-  const body = el("div", "game-body");
-  const head = el("div", "game-head");
-  const icon = el("img", "game-icon"); icon.src = `assets/games/${g.universeId}-icon.webp`; icon.alt = ""; icon.width = 64; icon.height = 64; icon.loading = "lazy";
-  icon.addEventListener("error", () => icon.remove(), { once: true });
-  const titles = el("div");
-  const role = el("p", "game-role", g.role);
-  if (g.studio) role.append(el("span", null, " · " + g.studio));
-  titles.append(el("h3", "game-name", g.name), role);
-  head.append(icon, titles);
+  media.append(img);
+  const body = el("div", "shell spot-body");
+  const copy = el("div", "spot-copy reveal");
   const genre = el("div", "genre");
   (g.genre || []).forEach((x) => genre.append(el("i", null, x)));
-  const foot = el("div", "game-foot");
-  const invest = el("button", "btn btn-gold btn-sm"); invest.type = "button"; invest.append(el("span", null, "Invest"));
+  const role = el("p", "game-role", g.role);
+  if (g.studio) role.append(el("span", null, " · " + g.studio));
+  const foot = el("div", "actions");
+  const invest = el("button", "btn btn-gold"); invest.type = "button"; invest.append(el("span", null, "Invest"));
   invest.addEventListener("click", () => prefill("Investment", `I'm interested in investing in ${g.name}.\n\n`));
   media.addEventListener("click", () => invest.click());
-  foot.append(invest, outLink("Follow on Roblox", `https://www.roblox.com/games/${g.placeId}`, "btn btn-ghost btn-sm"));
-  body.append(head, genre, el("p", "game-blurb", g.blurb), foot);
-  inner.append(media, body);
-  card.append(inner);
-  grid.append(card);
-  upcomingCards.push(card);
-}
-const upcomingCards = [];
-
-/* Order: games with players (most first) → upcoming banner → games at 0 players (smaller).
-   Sizes are picked so every row of the 6-column grid is filled. */
-const narrowGrid = matchMedia("(max-width: 1080px)");
-function sizeRow(cards, perRow) {
-  cards.forEach((c) => c.classList.remove("span-2", "span-3", "span-6"));
-  const n = cards.length;
-  if (!n) return;
-  if (narrowGrid.matches) perRow = 2; // tablet: two per row, odd one out goes full width
-  if (perRow === 2) {
-    cards.forEach((c) => c.classList.add("span-3"));
-    if (n % 2) {
-      if (n >= 3 && !narrowGrid.matches) cards.slice(-3).forEach((c) => { c.classList.remove("span-3"); c.classList.add("span-2"); });
-      else cards[n - 1].classList.replace("span-3", "span-6");
+  foot.append(invest, outLink("Follow on Roblox", `https://www.roblox.com/games/${g.placeId}`, "btn btn-ghost"));
+  copy.append(el("span", "upcoming-tag", "Upcoming"), el("h2", "title", g.name), role, el("p", "lede", g.blurb), genre, foot);
+  body.append(copy);
+  if (g.clips?.length) {
+    const row = el("div", "spot-clips");
+    for (const c of g.clips) {
+      const f = el("figure", "reveal"); const box = el("div", "clip-box");
+      box.append(makeClip(c.src, c.label)); f.append(box, el("figcaption", null, c.label)); row.append(f);
     }
-  } else {
-    cards.forEach((c) => c.classList.add("span-2"));
-    const r = n % 3;
-    if (r === 2) cards.slice(-2).forEach((c) => c.classList.replace("span-2", "span-3"));
-    if (r === 1) {
-      if (n >= 4) cards.slice(-4).forEach((c) => c.classList.replace("span-2", "span-3"));
-      else cards[n - 1].classList.replace("span-2", "span-6");
-    }
+    body.append(row);
   }
+  card.append(media, body);
+  $("#building").append(card);
 }
+
+/* Order: games with players (most first) as cards, then games at 0 players as
+   compact rows. An odd number of cards gives the busiest game the full width. */
+const kindOf = (g) => (/founder|owner/i.test(g.role) ? "own" : /liveops/i.test(g.role) ? "liveops" : "code");
+let gameFilter = "all";
 function arrangeGames(stats) {
-  const grid = $("#game-grid");
+  const grid = $("#game-grid"), list = $("#game-rows");
   const rows = [...gameRefs.values()].map((ref) => ({ ref, s: stats.get(ref.g.universeId) || ref.g.snapshot || {} }));
-  const active = rows.filter((x) => (x.s.playing || 0) > 0).sort((a, b) => b.s.playing - a.s.playing);
-  const idle = rows.filter((x) => !(x.s.playing > 0)).sort((a, b) => (b.s.visits || 0) - (a.s.visits || 0));
-  active.forEach((x) => x.ref.card.classList.remove("is-compact"));
-  idle.forEach((x) => x.ref.card.classList.add("is-compact"));
-  sizeRow(active.map((x) => x.ref.card), 2);
-  sizeRow(idle.map((x) => x.ref.card), 3);
-  const order = [...active.map((x) => x.ref.card), ...upcomingCards, ...idle.map((x) => x.ref.card)];
-  const current = [...grid.children];
-  if (order.some((c, i) => current[i] !== c)) order.forEach((c) => grid.append(c));
+  const shown = rows.filter((x) => gameFilter === "all" || kindOf(x.ref.g) === gameFilter);
+  rows.forEach((x) => { x.ref.card.hidden = !shown.includes(x); });
+  const active = shown.filter((x) => (x.s.playing || 0) > 0).sort((a, b) => b.s.playing - a.s.playing);
+  const idle = shown.filter((x) => !(x.s.playing > 0)).sort((a, b) => (b.s.visits || 0) - (a.s.visits || 0));
+  active.forEach((x, i) => { x.ref.card.classList.remove("is-compact"); x.ref.card.classList.toggle("is-lead", i === 0 && active.length % 2 === 1); });
+  idle.forEach((x) => { x.ref.card.classList.remove("is-lead"); x.ref.card.classList.add("is-compact"); });
+  const place = (box, items) => { const order = items.map((x) => x.ref.card); if (order.some((c, i) => box.children[i] !== c)) box.prepend(...order); };
+  place(grid, active); place(list, idle);
+  grid.hidden = !active.length; list.hidden = !idle.length;
+}
+function renderFilters() {
+  const box = $("#game-filters");
+  const count = (k) => P.games.filter((g) => g.status !== "upcoming" && (k === "all" || kindOf(g) === k)).length;
+  [["all", "All"], ["own", "My own games"], ["liveops", "Liveops"], ["code", "Programming"]].forEach(([k, name]) => {
+    const n = count(k); if (!n) return;
+    const b = el("button", null, name); b.type = "button"; b.append(el("small", null, String(n)));
+    b.setAttribute("aria-pressed", String(k === gameFilter));
+    b.addEventListener("click", () => {
+      gameFilter = k;
+      $$("button", box).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      arrangeGames(lastStats || new Map());
+      $$(".game-card:not([hidden])").forEach((c) => c.classList.add("in"));
+    });
+    box.append(b);
+  });
 }
 
 function renderGames() {
   const grid = $("#game-grid");
   for (const g of P.games) {
-    if (g.status === "upcoming") { renderUpcoming(g, grid); continue; }
+    if (g.status === "upcoming") { renderUpcoming(g); continue; }
     const card = el("article", "game-card reveal");
     const inner = el("div", "game-inner");
 
@@ -153,11 +180,7 @@ function renderGames() {
     media.setAttribute("aria-label", `Open ${g.name} details`);
     media.dataset.cursor = g.trailer ? "Play" : "View";
     if (isVideoFile(g.trailer)) {
-      const v = el("video");
-      Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none" });
-      v.dataset.src = g.trailer;
-      v.poster = thumbsOf(g)[0];
-      media.append(v);
+      media.append(makeClip(g.trailer, "", thumbsOf(g)[0]));
     } else {
       thumbsOf(g).forEach((src, i) => {
         const img = el("img", "slide" + (i === 0 ? " on" : ""));
@@ -191,7 +214,6 @@ function renderGames() {
     const stat = (label, cls) => { const s = el("div", "gstat" + (cls ? " " + cls : "")); const b = el("b", null, "—"); s.append(el("span", null, label), b); stats.append(s); return b; };
     const visits = stat("Visits"), favs = stat("Favorites"), peak = stat(g.peakCcu ? "Peak CCU" : "Status", "is-peak");
     peak.textContent = g.peakCcu ? fmt.compact(g.peakCcu) : (g.ccuNote || "—");
-    if (!g.peakCcu) peak.style.fontSize = "16px";
 
     const hp = el("div", "hp");
     const hpTop = el("div", "hp-top"); const rating = el("b", null, "—");
@@ -225,10 +247,6 @@ const slideObserver = new IntersectionObserver((entries) => {
   for (const e of entries) {
     const media = e.target;
     if (e.isIntersecting) onScreen.add(media); else onScreen.delete(media);
-    const v = media.querySelector("video");
-    if (!v) continue;
-    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!FX.motionOff()) v.play().catch(() => {}); }
-    else v.pause();
   }
 }, { threshold: .35 });
 setInterval(() => {
@@ -295,7 +313,6 @@ function applyStats({ games, live }) {
   for (const node of $$('[data-live="updated"]')) node.textContent = live ? `Updated ${stamp} · refreshes every minute.` : "Showing saved numbers — Roblox didn’t answer.";
 }
 async function refreshStats() { applyStats(await fetchStats()); }
-narrowGrid.addEventListener?.("change", () => { if (lastStats) arrangeGames(lastStats); });
 
 /* Game details dialog */
 const gameDialog = $("#game-dialog");
@@ -312,24 +329,25 @@ function openGame(g) {
     f.src = `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&rel=0`;
     f.title = `${g.name} trailer`; f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media"; f.allowFullscreen = true;
     media.append(f);
-  } else if (isVideoFile(g.trailer)) {
-    const v = el("video"); Object.assign(v, { controls: true, autoplay: true, muted: true, playsInline: true, src: g.trailer });
-    media.append(v);
-  } else {
-    const big = el("img"); big.src = thumbsOf(g)[0]; big.alt = `${g.name} thumbnail`;
-    media.append(big);
   }
+  const showThumb = (src) => { const big = el("img"); big.src = src; big.alt = `${g.name} thumbnail`; media.replaceChildren(big); };
+  const showClip = () => { const v = el("video"); Object.assign(v, { controls: true, autoplay: !FX.motionOff(), loop: true, muted: true, playsInline: true, poster: thumbsOf(g)[0], src: g.trailer }); media.replaceChildren(v); };
+  if (!yt) isVideoFile(g.trailer) ? showClip() : showThumb(thumbsOf(g)[0]);
   gameDialogContent.append(media);
-  if (!yt && !isVideoFile(g.trailer)) {
+  if (!yt) {
     const row = el("div", "dlg-thumbs");
-    thumbsOf(g).forEach((src, i) => {
-      const b = el("button"); b.type = "button"; b.className = i === 0 ? "on" : ""; b.setAttribute("aria-label", `Thumbnail ${i + 1}`);
-      const im = el("img"); im.src = src; im.alt = "";
+    const add = (thumb, label, show) => {
+      const b = el("button"); b.type = "button"; b.setAttribute("aria-label", label);
+      b.className = row.children.length ? "" : "on";
+      const im = el("img"); im.src = thumb; im.alt = "";
       im.addEventListener("error", () => b.remove(), { once: true });
       b.append(im);
-      b.addEventListener("click", () => { media.querySelector("img").src = src; $$("button", row).forEach((x) => x.classList.toggle("on", x === b)); });
+      b.addEventListener("click", () => { show(); $$("button", row).forEach((x) => x.classList.toggle("on", x === b)); });
       row.append(b);
-    });
+      return b;
+    };
+    if (isVideoFile(g.trailer)) add(g.trailer.replace(/\.(mp4|webm)$/i, ".webp"), "Gameplay clip", showClip).classList.add("is-clip");
+    thumbsOf(g).forEach((src, i) => add(src, `Thumbnail ${i + 1}`, () => showThumb(src)));
     gameDialogContent.append(row);
   }
   const s = lastStats?.get(g.universeId) || { ...g.snapshot };
@@ -406,15 +424,132 @@ lightbox.addEventListener("pointerup", (e) => {
 });
 
 /* ==========================================================================
-   Programming — arts cards, all custom requests
+   Showreel: chapters, play/pause, and a glow that takes the footage's colour
    ========================================================================== */
-const artIcons = {
-  STRIKE: '<path d="M13 2 4 14h6l-1 8 9-12h-6z" fill="currentColor"/>',
-  BLAST: '<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M4.2 19.8 7 17M17 7l2.8-2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  SPECIAL: '<path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="currentColor"/>',
-  ULTIMATE: '<path d="M12 2 22 12 12 22 2 12z" fill="currentColor"/><path d="M12 7 17 12 12 17 7 12z" fill="#fff" opacity=".5"/>',
-  ABILITY: '<path d="m12 2 8.7 5v10L12 22l-8.7-5V7z" fill="currentColor"/><path d="M12 7v10M7.5 9.5l9 5M16.5 9.5l-9 5" stroke="#fff" stroke-width="1.5" opacity=".6"/>',
-};
+function renderReel() {
+  const v = $("#reel-video"), frame = $(".reel-frame"), play = $(".reel-play"), now = $(".reel-now"), box = $("#reel-chapters");
+  const marks = P.reel || [];
+  const buttons = marks.map((m) => {
+    const b = el("button"); b.type = "button";
+    b.append(el("i"), el("span", null, m.name));
+    b.addEventListener("click", () => {
+      v.userPaused = false; playClip(v);
+      const go = () => { v.currentTime = m.t + .02; };
+      v.readyState ? go() : v.addEventListener("loadedmetadata", go, { once: true });
+    });
+    box.append(b);
+    return b;
+  });
+  let current = -1;
+  const paint = () => {
+    const t = v.currentTime;
+    const i = Math.max(0, marks.findLastIndex((m) => t >= m.t));
+    const end = marks[i + 1]?.t ?? (v.duration || marks[i].t + 1);
+    buttons[i].style.setProperty("--p", Math.min(1, (t - marks[i].t) / (end - marks[i].t)));
+    if (i === current) return;
+    current = i;
+    buttons.forEach((b, k) => { b.classList.toggle("on", k === i); if (k !== i) b.style.setProperty("--p", k < i ? 1 : 0); });
+    now.textContent = marks[i].name;
+    const b = buttons[i];
+    if (box.scrollWidth > box.clientWidth) box.scrollTo({ left: b.offsetLeft - box.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" });
+  };
+  if (marks.length) { v.addEventListener("timeupdate", paint); paint(); }
+  const toggle = () => { v.userPaused = !v.paused; v.paused ? playClip(v) : v.pause(); };
+  play.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+  v.addEventListener("click", toggle);
+  const state = () => { frame.classList.toggle("is-playing", !v.paused); play.setAttribute("aria-label", v.paused ? "Play showreel" : "Pause showreel"); };
+  v.addEventListener("play", state); v.addEventListener("pause", state);
+  clipObserver.observe(v);
+
+  // average colour of the current frame, sampled from a tiny canvas
+  const c = document.createElement("canvas"); c.width = 8; c.height = 5;
+  const cx = c.getContext("2d", { willReadFrequently: true }), glow = $(".reel-glow");
+  setInterval(() => {
+    if (v.paused || document.hidden || v.readyState < 2) return;
+    try {
+      cx.drawImage(v, 0, 0, 8, 5);
+      const d = cx.getImageData(0, 0, 8, 5).data; let r = 0, g = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      glow.style.backgroundColor = `rgb(${r / 40 | 0} ${g / 40 | 0} ${b / 40 | 0})`;
+    } catch {}
+  }, 700);
+}
+
+/* ==========================================================================
+   Audience tabs. Share a view directly: skyvaint.com/?for=investors | studios | devs
+   ========================================================================== */
+const linkedAudience = new URLSearchParams(location.search).get("for");
+function renderAudience() {
+  const tabs = $$('.tabs [role="tab"]');
+  const pick = (tab, focus) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+      $("#" + t.getAttribute("aria-controls")).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => pick(t));
+    t.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (step) { e.preventDefault(); pick(tabs[(i + step + tabs.length) % tabs.length], true); }
+    });
+  });
+  const linked = tabs.find((t) => t.dataset.for === linkedAudience);
+  if (linked) pick(linked);
+
+  const studios = new Set(P.games.filter((g) => !/founder|owner/i.test(g.role)).map((g) => g.studio.replace(/ studios?$/i, "")));
+  P.studios.filter((s) => !/founder|owner/i.test(s.role)).forEach((s) => studios.add(s.name.replace(/ studios?$/i, "")));
+  $('[data-fact="studios"]').textContent = studios.size;
+  $('[data-fact="owned"]').textContent = P.games.filter((g) => kindOf(g) === "own").length;
+  if (P.tools?.length) $("#tools").textContent = P.tools.join(", ");
+
+  // working-hours note in the visitor's own terms
+  try {
+    const at = (tz) => { const d = new Date(); return new Date(d.toLocaleString("en-US", tz ? { timeZone: tz } : {})); };
+    const h = Math.round((at(P.timezone) - at()) / 36e5 * 2) / 2;
+    $("#tz-note").textContent = h === 0 ? "We share a time zone." : `I’m ${Math.abs(h)} hour${Math.abs(h) === 1 ? "" : "s"} ${h > 0 ? "ahead of" : "behind"} you.`;
+  } catch {}
+
+  $("#copy-summary").addEventListener("click", (e) => {
+    const sum = (k) => statGames.reduce((n, g) => n + ((lastStats?.get(g.universeId) || g.snapshot || {})[k] || 0), 0);
+    copyText([
+      "skyvaint: Roblox programmer, UI designer and liveops, 7 years of experience",
+      `${fmt.compact(sum("visits"))}+ visits on games worked on, 80K peak CCU (Aura Ascension)`,
+      ...P.studios.map((s) => `${s.name}, ${s.role} (${s.when})`),
+      `Discord: ${P.contact.discord.handle} | Roblox: ${P.contact.roblox.url}`,
+      "https://skyvaint.com/?for=studios",
+    ].join("\n"), e.currentTarget, "Summary copied");
+  });
+  $("#copy-discord").addEventListener("click", (e) => copyText(P.contact.discord.handle, e.currentTarget, "Username copied"));
+}
+
+/* ==========================================================================
+   Systems: pick one, watch it run
+   ========================================================================== */
+function renderSystems() {
+  const list = $("#lab-list"), screen = $("#lab-screen"), desc = $("#lab-desc");
+  let picked = null;
+  const show = (s, button) => {
+    if (picked === s) return;
+    picked = s;
+    const old = $("video", screen);
+    if (old) { clipObserver.unobserve(old); clipsInView.delete(old); old.pause(); }
+    screen.replaceChildren(makeClip(s.clip, `${s.name} running in Roblox`));
+    desc.textContent = s.desc;
+    $$("button", list).forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+  };
+  P.systems.forEach((s, i) => {
+    const b = el("button"); b.type = "button";
+    const im = el("img"); im.src = s.clip.replace(/\.mp4$/, ".webp"); im.alt = ""; im.loading = "lazy";
+    b.append(im, el("span", null, s.name));
+    b.addEventListener("click", () => show(s, b));
+    list.append(b);
+    if (!i) show(s, b);
+  });
+  $("#lab-request").addEventListener("click", () => prefill("Scripting system", `I want a system like your ${picked.name} one.\n\n`));
+}
 
 /* ==========================================================================
    Studios, tools, socials
@@ -427,6 +562,14 @@ function renderExtras() {
     tl.append(li);
   }
   loadDiscord();
+  for (const c of P.uiClips || []) {
+    const f = el("figure", "reveal"), box = el("div", "clip-box");
+    box.append(makeClip(c.src, c.label)); f.append(box, el("figcaption", null, c.label)); $("#ui-motion").append(f);
+  }
+  for (const q of P.testimonials || []) {
+    const b = el("blockquote"); b.append(el("p", null, q.text), el("cite", null, q.name + (q.role ? ", " + q.role : "")));
+    $("#quotes-list").append(b); $("#quotes").hidden = false;
+  }
   const socials = $("#socials");
   [["Discord", "assets/icons/discord.svg", P.contact.discord], ["Roblox", "assets/icons/roblox.svg", P.contact.roblox], ["X", "assets/icons/x.svg", P.contact.x]].forEach(([name, icon, c]) => {
     if (!c?.url) return;
@@ -631,6 +774,7 @@ function setMotionPaused(paused) {
   motionToggle.setAttribute("aria-pressed", String(paused));
   motionToggle.textContent = paused ? "Resume motion" : "Pause motion";
   localStorage.setItem("sky-motion", paused ? "off" : "on");
+  syncClips();
 }
 if (localStorage.getItem("sky-motion") === "off") setMotionPaused(true);
 motionToggle.addEventListener("click", () => setMotionPaused(motionToggle.getAttribute("aria-pressed") === "false"));
@@ -668,6 +812,7 @@ function scramble(node) {
   while (walker.nextNode()) parts.push({ n: walker.currentNode, t: walker.currentNode.nodeValue });
   if (FX.motionOff() || !parts.length) return;
   node.dataset.scrambling = "1";
+  node.style.height = node.offsetHeight + "px"; node.style.overflow = "hidden";
   const total = parts.reduce((a, p) => a + p.t.length, 0);
   const duration = Math.min(650, 250 + total * 14), began = performance.now();
   let frame = 0;
@@ -683,7 +828,7 @@ function scramble(node) {
     }
     if (frame % 2) Sound.tick();
     if (progress < 1) requestAnimationFrame(step);
-    else { parts.forEach((p) => (p.n.nodeValue = p.t)); delete node.dataset.scrambling; }
+    else { parts.forEach((p) => (p.n.nodeValue = p.t)); delete node.dataset.scrambling; node.style.height = node.style.overflow = ""; }
   })();
 }
 
@@ -793,8 +938,12 @@ const markFonts = () => root.classList.add("fonts-ready");
 document.fonts?.ready.then(() => requestAnimationFrame(markFonts));
 setTimeout(markFonts, 3000);
 renderGames();
+renderFilters();
 renderUI();
 renderExtras();
+renderReel();
+renderAudience();
+renderSystems();
 $$(".game-media").forEach((m) => slideObserver.observe(m));
 refreshStats();
 setInterval(() => { if (!document.hidden) refreshStats(); }, 60000);
@@ -820,10 +969,12 @@ function enter(withSound) {
   sessionStorage.setItem("sky-entered", "1");
   startIntro();
 }
-if (sessionStorage.getItem("sky-entered")) {
+const deepLink = linkedAudience ? "#for" : location.hash;
+if (sessionStorage.getItem("sky-entered") || deepLink) { // shared links go straight to their section
   loader.classList.add("is-hidden");
   root.classList.remove("is-loading");
   startIntro();
+  if (linkedAudience) $("#for").scrollIntoView();
   // Browsers only allow audio after a click or key press, so sound starts on the first one.
   if (!localStorage.getItem("sky-mute")) {
     const wake = () => {
@@ -835,7 +986,7 @@ if (sessionStorage.getItem("sky-entered")) {
 } else {
   const pct = $(".loader-pct b", loader), bar = $(".loader-bar", loader), started = performance.now();
   (function load() {
-    const t = Math.min(1, (performance.now() - started) / 1800), p = 1 - Math.pow(1 - t, 3);
+    const t = Math.min(1, (performance.now() - started) / 1000), p = 1 - Math.pow(1 - t, 3);
     pct.textContent = String(Math.round(p * 100)).padStart(3, "0");
     bar.style.setProperty("--p", p);
     if (t < 1) requestAnimationFrame(load);

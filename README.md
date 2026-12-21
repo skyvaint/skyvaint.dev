@@ -6,11 +6,12 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 
 | Path | What it is |
 | --- | --- |
-| `portfolio.js` | **All editable content**: games, UI shots, programming list, studios, tools and contact links |
+| `portfolio.js` | **All editable content**: games, showreel chapters, system clips, UI shots, studios, tools, client quotes and contact links |
 | `index.html` | Page structure, pricing, FAQ and terms text |
-| `assets/style.css` | Ultra Instinct × Legends-style theme |
+| `assets/style.css` | Black and white theme; the game footage is the only colour |
 | `assets/site.js` | Rendering, live stats, gallery, form, title screen |
 | `assets/fx.js` | Synthesized sound (Web Audio, no audio files), aura particles, speed lines, cursor |
+| `assets/clips/` | Silent gameplay clips (`.mp4`) with a poster of the same name (`.webp`), plus `reel.mp4` |
 | `assets/vfx/` | Aura, ring, wing, flare, swoosh and streak overlays |
 | `assets/ui/`, `assets/games/`, `assets/brand/` | UI gallery, saved Roblox thumbnails and icons, avatar and favicon |
 | `api/stats.js` | `GET /api/stats?ids=…`: live Roblox players, visits, favorites and likes, cached for 60s |
@@ -22,6 +23,11 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 - **Games**: add an entry to `games` in `portfolio.js` with its `universeId` and `placeId`. Live numbers come from Roblox; `snapshot` is shown only when Roblox can't be reached. Save thumbnails as `assets/games/<universeId>-1.webp` (up to `-3`) and the icon as `-icon.webp`.
 - **Trailers**: set `trailer` to an `.mp4`/`.webm` in `assets/` (it plays muted on the card) or to a YouTube link (it plays in the details view).
 - **UI**: drop images in `assets/ui/` and append them to `ui`.
+
+- **Showreel**: replace `assets/clips/reel.mp4` and set each chapter's start second in `reel`.
+- **Systems**: add an entry to `systems` with a clip and its poster.
+- **Client quotes**: add entries to `testimonials`. The section stays hidden while it is empty.
+- **Direct links**: `/?for=investors`, `/?for=studios` and `/?for=devs` skip the title screen and open that tab.
 
 ## Discord webhook (commission form)
 

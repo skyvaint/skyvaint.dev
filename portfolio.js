@@ -26,7 +26,7 @@ window.Portfolio = {
       name: "Aura Ascension", role: "Liveops Programmer", studio: "BlockTurns",
       peakCcu: 80000,
       blurb: "Liveops: new systems, events and QOL updates to keep players engaged through an 80K CCU spike.",
-      trailer: "",
+      trailer: "assets/clips/aura.mp4",
       snapshot: { playing: 41, visits: 95328925, favorites: 3417709, up: 140894, down: 8609 },
     },
     {
@@ -59,13 +59,17 @@ window.Portfolio = {
       status: "upcoming", banner: "assets/games/score-banner.webp", genre: ["Blue Lock", "Football", "Anime"],
       blurb: "An upcoming Blue Lock football game I'm building from the ground up. In development and open to investors.",
       trailer: "",
+      clips: [
+        { src: "assets/clips/score.mp4", label: "Match flow, from kickoff card to goal" },
+        { src: "assets/clips/score-ui.mp4", label: "Spins, shop, keybinds and inventory" },
+      ],
     },
     {
       universeId: 10770237203, placeId: 132974555712777,
       name: "Sneak For Eggs", role: "Owner · Fullstack", studio: "some bunch of farmers",
       peakCcu: null, ccuNote: "Fresh release",
       blurb: "A farm-to-base loop with egg hatching, passive income and training upgrades.",
-      trailer: "",
+      trailer: "assets/clips/eggs.mp4",
       snapshot: { playing: 0, visits: 1673, favorites: 8, up: 5, down: 3 },
     },
     {
@@ -81,7 +85,7 @@ window.Portfolio = {
       name: "TROLL Hug & Gear Tower", role: "Programmer", studio: "Wrong Decisions",
       peakCcu: null, ccuNote: "Live",
       blurb: "",
-      trailer: "",
+      trailer: "assets/clips/hug.mp4",
       snapshot: { playing: 47, visits: 83130, favorites: 9420, up: 40, down: 16 },
     },
     {
@@ -89,7 +93,7 @@ window.Portfolio = {
       name: "Don't Press The Button Extreme", role: "Programmer", studio: "Colorful Party",
       peakCcu: null, ccuNote: "Live",
       blurb: "",
-      trailer: "",
+      trailer: "assets/clips/button.mp4",
       snapshot: { playing: 11, visits: 44814, favorites: 5568, up: 33, down: 29 },
     },
     {
@@ -97,7 +101,7 @@ window.Portfolio = {
       name: "TROLL Carry Christmas Tower", role: "Programmer", studio: "Christmas Chapter",
       peakCcu: null, ccuNote: "Seasonal", thumbs: 1,
       blurb: "",
-      trailer: "",
+      trailer: "assets/clips/christmas.mp4",
       snapshot: { playing: 0, visits: 4948, favorites: 512, up: 12, down: 5 },
     },
   ],
@@ -108,6 +112,42 @@ window.Portfolio = {
     return { src: `assets/ui/ui-${n}.webp`, thumb: `assets/ui/ui-${n}-sm.webp`, alt: `Roblox UI design ${i + 1}` };
   }),
 
+
+  /* Showreel chapters: `t` is the second each one starts at in assets/clips/reel.mp4. */
+  reel: [
+    { t: 0, name: "SCORE" },
+    { t: 5.2, name: "Football AI" },
+    { t: 8.2, name: "Sneak For Eggs" },
+    { t: 10.8, name: "Don't Press The Button" },
+    { t: 13.6, name: "Aura Ascension" },
+    { t: 16.4, name: "Character VFX" },
+    { t: 18.8, name: "Combat" },
+    { t: 21.6, name: "TROLL Hug" },
+    { t: 24, name: "Scooter physics" },
+  ],
+
+  /* Systems shown running in the Systems section. A clip needs a poster next to
+     it with the same name: combat.mp4 + combat.webp. */
+  systems: [
+    { name: "Football AI", clip: "assets/clips/football-ai.mp4", desc: "AI players with dribble, shot and flow abilities, plus a scoreboard and minimap." },
+    { name: "Combat", clip: "assets/clips/combat.mp4", desc: "Light combos, heavies, block, dash and sprint, with a hit counter." },
+    { name: "Ball control", clip: "assets/clips/ball.mp4", desc: "Shoot, pass, long ball, tackle and dribble on a physics ball." },
+    { name: "Movement", clip: "assets/clips/movement.mp4", desc: "A custom movement controller on a parkour test map." },
+    { name: "Vehicle physics", clip: "assets/clips/scooter.mp4", desc: "A rideable scooter with wheelies, burnouts, bunny hops and a live speedometer." },
+    { name: "Character VFX", clip: "assets/clips/transform.mp4", desc: "Transformation auras, ground effects and camera work." },
+  ],
+
+  /* UI captured in motion, shown above the gallery. */
+  uiClips: [
+    { src: "assets/clips/score-ui.mp4", label: "SCORE menus" },
+    { src: "assets/clips/menu.mp4", label: "Bluelock Center mode select" },
+  ],
+
+  tools: ["Luau", "Studio", "Figma"],
+
+  /* Client quotes. The section stays hidden while this is empty.
+     { text: "…", name: "Client", role: "Owner, Studio" } */
+  testimonials: [],
 
   studios: [
     { name: "BlockTurns Studio", role: "Liveops Programmer", when: "April – June", desc: "Keeping players engaged, coding new systems and QOL improvements." },
