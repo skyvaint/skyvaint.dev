@@ -7,13 +7,15 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 | Path | What it is |
 | --- | --- |
 | `portfolio.js` | **All editable content**: games, showreel chapters, system clips, UI shots, studios, tools, client quotes and contact links |
-| `index.html` | Page structure, pricing, FAQ and terms text |
-| `assets/style.css` | Black and white theme; the game footage is the only colour |
-| `assets/site.js` | Rendering, live stats, gallery, form, title screen |
-| `assets/fx.js` | Synthesized sound (Web Audio, no audio files), aura particles, speed lines, cursor |
+| `index.html` | Page structure, pricing, FAQ and terms text. The attributes the 3D scene reads are explained at the top of `assets/scene.js` |
+| `assets/style.css` | The look: black or white pages, with purple, cyan, blue and pink as the only colours. `noscript.css` is the plain version for browsers without JavaScript |
+| `assets/site.js` | Rendering, live stats, big numbers, clips, gallery, form |
+| `assets/scene.js` | The live 3D scene behind the page (WebGL2): black hole, fighter, particles and the mesh between black and white pages |
+| `assets/mesh.js`, `assets/melt.js` | The page switch, and clips melting into each other |
+| `assets/ink-gl.js`, `assets/fx.js` | Shared graphics helpers; cursor and motion settings |
 | `assets/clips/` | Silent gameplay clips (`.mp4`) with a poster of the same name (`.webp`), plus `reel.mp4` |
-| `assets/vfx/` | Aura, ring, wing, flare, swoosh and streak overlays |
-| `assets/ui/`, `assets/games/`, `assets/brand/` | UI gallery, saved Roblox thumbnails and icons, avatar and favicon |
+| `assets/vfx/`, `assets/sfx/` | Overlays and a hover sound from an earlier version, not used right now |
+| `assets/ui/`, `assets/games/`, `assets/brand/` | UI gallery, saved Roblox thumbnails and icons, avatar, favicon and `share.jpg` (the picture shown when the link is posted) |
 | `api/stats.js` | `GET /api/stats?ids=…`: live Roblox players, visits, favorites and likes, cached for 60s |
 | `api/commission.js` | `POST /api/commission`: validates the form and posts it to the Discord webhook |
 | `dev_server.py` | Local preview that imitates both routes |
@@ -27,7 +29,13 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 - **Showreel**: replace `assets/clips/reel.mp4` and set each chapter's start second in `reel`.
 - **Systems**: add an entry to `systems` with a clip and its poster.
 - **Client quotes**: add entries to `testimonials`. The section stays hidden while it is empty.
-- **Direct links**: `/?for=investors`, `/?for=studios` and `/?for=devs` skip the title screen and open that tab.
+- **Direct links**: `/?for=investors`, `/?for=studios` and `/?for=devs` open the page on that tab.
+
+## Motion and weak devices
+
+- The 3D scene lowers its own resolution and particle count when frames get slow, and phones start with a third of the particles.
+- Without WebGL2, with "reduce motion" switched on in the system, or after **Pause motion** in the footer, visitors get a still black and white version with every feature.
+- After changing a file in `assets/`, raise the `?v=` number in `index.html` so returning visitors get the new version.
 
 ## Discord webhook (commission form)
 

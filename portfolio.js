@@ -127,14 +127,14 @@ window.Portfolio = {
   ],
 
   /* Systems shown running in the Systems section. A clip needs a poster next to
-     it with the same name: combat.mp4 + combat.webp. */
+     it with the same name: combat.mp4 + combat.webp. `kanji` is the big lettering. */
   systems: [
-    { name: "Football AI", clip: "assets/clips/football-ai.mp4", desc: "AI players with dribble, shot and flow abilities, plus a scoreboard and minimap." },
-    { name: "Combat", clip: "assets/clips/combat.mp4", desc: "Light combos, heavies, block, dash and sprint, with a hit counter." },
-    { name: "Ball control", clip: "assets/clips/ball.mp4", desc: "Shoot, pass, long ball, tackle and dribble on a physics ball." },
-    { name: "Movement", clip: "assets/clips/movement.mp4", desc: "A custom movement controller on a parkour test map." },
-    { name: "Vehicle physics", clip: "assets/clips/scooter.mp4", desc: "A rideable scooter with wheelies, burnouts, bunny hops and a live speedometer." },
-    { name: "Character VFX", clip: "assets/clips/transform.mp4", desc: "Transformation auras, ground effects and camera work." },
+    { name: "Football AI", kanji: "戦術", clip: "assets/clips/football-ai.mp4", desc: "AI players with dribble, shot and flow abilities, plus a scoreboard and minimap." },
+    { name: "Combat", kanji: "連撃", clip: "assets/clips/combat.mp4", desc: "Light combos, heavies, block, dash and sprint, with a hit counter." },
+    { name: "Ball control", kanji: "蹴球", clip: "assets/clips/ball.mp4", desc: "Shoot, pass, long ball, tackle and dribble on a physics ball." },
+    { name: "Movement", kanji: "神速", clip: "assets/clips/movement.mp4", desc: "A custom movement controller on a parkour test map." },
+    { name: "Vehicle physics", kanji: "疾走", clip: "assets/clips/scooter.mp4", desc: "A rideable scooter with wheelies, burnouts, bunny hops and a live speedometer." },
+    { name: "Character VFX", kanji: "覚醒", clip: "assets/clips/transform.mp4", desc: "Transformation auras, ground effects and camera work." },
   ],
 
   /* UI captured in motion, shown above the gallery. */

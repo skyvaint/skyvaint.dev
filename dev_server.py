@@ -130,4 +130,5 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     load_env()
     print(f"skyvaint dev server on http://localhost:{PORT}  (form: {'LIVE — posts to Discord' if LIVE else 'dry run'})")
+    ThreadingHTTPServer.request_queue_size = 128  # the page asks for many files at once
     ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

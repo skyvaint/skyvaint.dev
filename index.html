@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="is-loading">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>skyvaint — Roblox Developer</title>
   <meta name="description" content="skyvaint builds Roblox games, Luau systems and UI. Liveops on games with 480M+ visits and an 80K CCU peak. Commissions open.">
-  <meta name="theme-color" content="#0a0a0b">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" type="image/png" href="assets/brand/favicon.png">
   <link rel="apple-touch-icon" href="assets/brand/favicon.png">
   <meta property="og:type" content="website">
@@ -13,361 +13,320 @@
   <meta property="og:title" content="skyvaint — Roblox Developer">
   <meta property="og:description" content="Roblox games, Luau systems and UI. Commissions open.">
   <meta property="og:url" content="https://skyvaint.com/">
-  <meta property="og:image" content="https://skyvaint.com/assets/brand/og.jpg">
+  <meta property="og:image" content="https://skyvaint.com/assets/brand/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Anton&text=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz%200123456789&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E8%BA%AB%E5%8B%9D%E6%89%8B%E3%81%AE%E6%A5%B5%E6%84%8F&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="assets/brand/fighter.webp">
-  <link rel="stylesheet" href="assets/style.css?v=13">
-  <script defer src="portfolio.js?v=13"></script>
-  <script defer src="assets/relay.js?v=13"></script>
-  <script defer src="assets/fx.js?v=13"></script>
-  <script defer src="assets/site.js?v=13"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Protest+Revolution&family=Yuji+Boku&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="assets/brand/fighter-cut.webp">
+  <link rel="stylesheet" href="assets/style.css?v=17">
+  <script defer src="portfolio.js?v=17"></script>
+  <script defer src="assets/relay.js?v=17"></script>
+  <script defer src="assets/fx.js?v=17"></script>
+  <script defer src="assets/ink-gl.js?v=17"></script>
+  <script defer src="assets/scene.js?v=17"></script>
+  <script defer src="assets/mesh.js?v=17"></script>
+  <script defer src="assets/melt.js?v=17"></script>
+  <script defer src="assets/site.js?v=17"></script>
   <link rel="canonical" href="https://skyvaint.com/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"skyvaint","url":"https://skyvaint.com/","image":"https://skyvaint.com/assets/brand/og.jpg","jobTitle":"Roblox developer","knowsAbout":["Roblox","Luau","UI design","Live operations"],"sameAs":["https://www.roblox.com/users/1996540411/profile","https://x.com/skyvaint"]}</script>
-  <noscript><style>.loader,.cursor{display:none!important}html.is-loading{overflow:auto!important}.reveal{opacity:1!important;transform:none!important}</style></noscript>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"skyvaint","url":"https://skyvaint.com/","image":"https://skyvaint.com/assets/brand/share.jpg","jobTitle":"Roblox developer","knowsAbout":["Roblox","Luau","UI design","Live operations"],"sameAs":["https://www.roblox.com/users/1996540411/profile","https://x.com/skyvaint"]}</script>
+  <noscript><link rel="stylesheet" href="assets/noscript.css"></noscript>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-
-  <!-- Title screen. The start click is what lets the browser play sound. -->
-  <div class="loader" id="loader">
-    <img class="loader-ring" src="assets/vfx/ring.webp" alt="" aria-hidden="true">
-    <img class="loader-flare" src="assets/vfx/flare.webp" alt="" aria-hidden="true">
-    <div class="loader-logo">
-      <p class="loader-kanji" aria-hidden="true"><span>身</span><span>勝</span><span>手</span><span>の</span><span>極</span><span>意</span></p>
-      <h2 class="logo-type" data-text="SKYVAINT">SKYVAINT</h2>
-      <p class="loader-sub">Roblox developer · Luau · UI</p>
-    </div>
-    <div class="loader-bar" aria-hidden="true"><i></i></div>
-    <p class="loader-pct">Loading <b>000</b>%</p>
-    <div class="loader-actions">
-      <button type="button" class="tap-start" data-sound="on">Tap to start</button>
-    </div>
-  </div>
-
-  <div class="bg-fx" aria-hidden="true">
-    <i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i>
-    <img class="smoke s1" src="assets/vfx/smoke.webp" alt="">
-    <img class="smoke s2" src="assets/vfx/smoke.webp" alt="">
-    <i class="bg-flash"></i>
-    <img class="strike" src="assets/vfx/lightning.webp" alt="">
-  </div>
-  <canvas class="fx-canvas" aria-hidden="true"></canvas>
-  <div class="impact-frame" aria-hidden="true"></div>
-  <div class="cursor" aria-hidden="true"><span class="cursor-ring"><b class="cursor-label"></b></span><span class="cursor-dot"></span></div>
-  <div class="grain" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
 
   <header class="site-header" id="top">
-    <div class="shell nav">
-      <a class="brand" href="#top" aria-label="skyvaint home"><img src="assets/brand/favicon.png" width="30" height="30" alt="">skyvaint<span>.</span></a>
-      <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
-      <nav id="navigation" aria-label="Main navigation">
-        <a href="#games">Games</a><a href="#scripting">Systems</a><a href="#ui">UI</a><a href="#studios">Experience</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="mobile-contact" href="#commission">Commission</a>
-      </nav>
-      <div class="nav-tools">
-        <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Sound effects"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound-label">Sound off</span></button>
-        <a class="btn btn-gold btn-sm header-cta" href="#commission"><span>Commission</span></a>
-      </div>
-    </div>
+    <a class="brand" href="#top" aria-label="skyvaint home"><img src="assets/brand/favicon.png" width="30" height="30" alt="">skyvaint</a>
+    <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="#games">Games</a><a href="#scripting">Systems</a><a href="#ui">UI</a><a href="#studios">Experience</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="mobile-contact" href="#commission">Commission</a>
+    </nav>
+    <a class="btn btn-sm header-cta" href="#commission"><span>Commission</span></a>
+    <i class="progress" aria-hidden="true"></i>
   </header>
 
   <main id="main">
-    <!-- ================= HERO ================= -->
-    <section class="hero" aria-labelledby="hero-title">
-      <img class="hero-vfx hero-swoosh" src="assets/vfx/swoosh.webp" alt="" aria-hidden="true">
-      <img class="hero-vfx hero-streaks" src="assets/vfx/streaks.webp" alt="" aria-hidden="true">
-      <div class="shell hero-grid">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="signal"></span><span data-scramble>Roblox developer. Commissions open.</span></p>
-          <h1 id="hero-title" class="hero-title">
-            <span class="hero-line hero-small">Hi, I’m</span>
-            <span class="hero-line hero-name" data-text="skyvaint.">skyvaint.</span>
-          </h1>
-          <p class="hero-description">I build Roblox games, the Luau systems underneath and the UI on top. Liveops on games with <strong data-live="totalVisits">480M+</strong> visits and an <strong>80K CCU</strong> peak.</p>
-          <div class="actions">
-            <a class="btn btn-gold" data-impact href="#commission"><span>Commission me</span></a>
-            <a class="btn btn-ghost" href="#reel"><span>Watch the reel</span></a>
-          </div>
-        </div>
-
-        <!-- Character card -->
-        <div class="char-card" data-tilt aria-label="skyvaint character card">
-          <div class="char-card-inner">
-            <div class="char-bg" aria-hidden="true">
-              <img class="char-ring" src="assets/vfx/ring.webp" alt="">
-              <img class="char-wings" src="assets/vfx/wings.webp" alt="">
-              <img class="char-smoke" src="assets/vfx/smoke.webp" alt="">
-              <i class="char-rays"></i>
-            </div>
-            <img class="char-avatar" src="assets/brand/fighter.webp" alt="skyvaint character art" width="880" height="1100">
-            <div class="char-stars" aria-label="7 stars">★★★★★★★</div>
-            <div class="char-plate">
-              <strong class="char-name">SKYVAINT</strong>
-              <span class="char-tags"><i>Fullstacked Luau Programmer</i><i>UI Designer</i><i>Liveops</i></span>
-            </div>
-            <i class="char-sheen" aria-hidden="true"></i>
-          </div>
-        </div>
+    <!-- ================= HOME =================
+         For scene.js: data-shape = what the particles build there, data-quiet = keep the light
+         off these words, data-tone = black or white page. -->
+    <section class="hero" data-tone="black" aria-label="Introduction">
+      <i class="hero-art" data-shape="hero"><img src="assets/brand/fighter-cut.webp" alt="" width="1122" height="1402"></i>
+      <div class="hero-hit" data-cursor="Click or hold" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <h1 class="hero-title" aria-label="Hi, I’m skyvaint"><span class="hero-hi" data-quiet>Hi, I’m</span><span class="hero-name" data-quiet><span class="line">SKY</span><span class="line">VAINT</span></span></h1>
+        <p class="hero-text" data-quiet>I build Roblox games, the Luau systems underneath and the UI on top.</p>
+        <div class="actions" data-quiet><a class="btn" href="#commission"><span>Commission me</span></a><a class="link" href="#reel"><span>Watch the reel</span></a></div>
+        <dl class="hero-stats" data-quiet><div><dt>visits</dt><dd data-live="totalVisits">480M+</dd></div><div><dt>peak players at once</dt><dd>80K</dd></div><div><dt>years of experience</dt><dd>7</dd></div></dl>
       </div>
     </section>
 
-    <!-- ================= STATS ================= -->
-    <div class="shell stats" aria-label="Live stats">
-      <div class="stat"><span class="stat-label"><i class="live-dot"></i>Playing now</span><span class="stat-value" data-live="totalPlaying">—</span><span class="stat-sub">across my games</span></div>
-      <div class="stat"><span class="stat-label">Total visits</span><span class="stat-value" data-live="totalVisits">—</span><span class="stat-sub">games I’ve worked on</span></div>
-      <div class="stat"><span class="stat-label">Peak CCU</span><span class="stat-value">80K</span><span class="stat-sub">Aura Ascension</span></div>
-      <div class="stat"><span class="stat-label">My time</span><span class="stat-value" id="stat-time">--:--</span><span class="stat-sub" id="stat-place">Spain</span></div>
-    </div>
-
-    <div class="ticker" aria-hidden="true"><div class="ticker-track">
-      <span>PROGRAMMER <b>◆</b> UI DESIGNER <b>◆</b> 7 YR EXP <b>◆</b> PEAK CCU: 80K <b>◆</b> FAST AND RELIABLE <b>◆</b> </span><span>PROGRAMMER <b>◆</b> UI DESIGNER <b>◆</b> 7 YR EXP <b>◆</b> PEAK CCU: 80K <b>◆</b> FAST AND RELIABLE <b>◆</b> </span><span>PROGRAMMER <b>◆</b> UI DESIGNER <b>◆</b> 7 YR EXP <b>◆</b> PEAK CCU: 80K <b>◆</b> FAST AND RELIABLE <b>◆</b> </span><span>PROGRAMMER <b>◆</b> UI DESIGNER <b>◆</b> 7 YR EXP <b>◆</b> PEAK CCU: 80K <b>◆</b> FAST AND RELIABLE <b>◆</b> </span>
-    </div></div>
+    <!-- ================= THE BIG NUMBERS, one page each ================= -->
+    <section class="num" data-tone="black" aria-label="Total visits">
+      <strong class="num-big" data-shape="n0" data-big="visits">480M+</strong>
+      <div class="num-foot"><p class="num-label" data-quiet>visits on games I’ve worked on</p><ul class="num-more" id="top-visits" data-quiet></ul></div>
+    </section>
+    <section class="num" data-tone="white" aria-label="Peak players">
+      <strong class="num-big" data-shape="n1">80K</strong>
+      <div class="num-foot"><p class="num-label" data-quiet>players at the same time in Aura Ascension, the highest peak I’ve worked through</p><ul class="num-more" id="top-peaks" data-quiet></ul></div>
+    </section>
+    <section class="num" data-tone="black" aria-label="Players right now">
+      <strong class="num-big" data-shape="n2" data-big="playing">—</strong>
+      <div class="num-foot"><p class="num-label" data-quiet>people playing these games right now</p><ul class="num-more" id="top-playing" data-quiet></ul></div>
+    </section>
+    <section class="num" data-tone="white" aria-label="Experience">
+      <strong class="num-big" data-shape="n3">7 years</strong>
+      <div class="num-foot"><p class="num-label" data-quiet>of experience in programming, UI and liveops</p><ul class="num-more" id="top-years" data-quiet></ul></div>
+    </section>
 
     <!-- ================= SHOWREEL ================= -->
-    <section id="reel" class="section reel" aria-labelledby="reel-title">
-      <i class="reel-glow" aria-hidden="true"></i>
-      <div class="shell">
-        <div class="section-head reveal">
-          <h2 id="reel-title" class="title" data-scramble>Straight from Studio.</h2>
-          <p class="lede">Gameplay and test captures from games and systems I’ve worked on. Pick a chapter to jump to it.</p>
+    <section id="reel" class="sec reel-sec" data-tone="black" data-word="Showreel" aria-labelledby="reel-title">
+      <div class="shell reel-grid">
+        <div class="reel-side" data-quiet>
+          <h2 id="reel-title" class="title title-m">Showreel</h2>
+          <div class="reel-chapters" id="reel-chapters" role="group" aria-label="Showreel chapters"></div>
         </div>
-        <div class="reel-frame reveal">
-          <video id="reel-video" muted loop playsinline preload="none" poster="assets/clips/reel.webp" data-src="assets/clips/reel.mp4" aria-label="Showreel of skyvaint’s Roblox work, no sound"></video>
+        <div class="reel">
+          <div class="screen"><video id="reel-video" muted loop playsinline preload="none" poster="assets/clips/reel.webp" data-src="assets/clips/reel.mp4" aria-label="Showreel of skyvaint’s Roblox work, no sound"></video></div>
           <button type="button" class="reel-play" aria-label="Play showreel"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.5v15l12-7.5z"/><path class="i-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
-          <p class="reel-now" aria-live="off"></p>
         </div>
-        <div class="reel-chapters" id="reel-chapters" role="group" aria-label="Showreel chapters" tabindex="0"></div>
       </div>
+      <div class="ticker" aria-hidden="true"><div class="ticker-track"><span>Programmer / UI designer / 7 yr exp / Peak CCU: 80K / Fast and reliable / </span><span>Programmer / UI designer / 7 yr exp / Peak CCU: 80K / Fast and reliable / </span></div></div>
     </section>
 
     <!-- ================= AUDIENCE ================= -->
-    <section id="for" class="section shell" aria-labelledby="for-title">
-      <div class="for-head reveal">
-        <h2 id="for-title" class="title" data-scramble>What brings you here?</h2>
-        <div class="tabs" role="tablist" aria-label="Choose what you are looking for">
-          <button type="button" role="tab" id="tab-invest" aria-controls="for-invest" aria-selected="true" data-for="investors">I invest in games</button>
-          <button type="button" role="tab" id="tab-hire" aria-controls="for-hire" aria-selected="false" tabindex="-1" data-for="studios">I’m hiring</button>
-          <button type="button" role="tab" id="tab-build" aria-controls="for-build" aria-selected="false" tabindex="-1" data-for="devs">I’m a developer</button>
+    <section id="for" class="sec for-sec" data-tone="white" data-word="Start here" aria-labelledby="for-title">
+      <div class="shell for-grid">
+        <i class="for-art" data-shape="fighter"><img src="assets/brand/fighter-cut.webp" alt="" width="1122" height="1402" loading="lazy"></i>
+        <div class="for-main">
+          <h2 id="for-title" class="title title-m" data-quiet>What brings you here?</h2>
+          <div class="tabs" role="tablist" aria-label="Choose what you are looking for" data-quiet>
+            <button type="button" role="tab" id="tab-invest" aria-controls="for-invest" aria-selected="true" data-for="investors">I invest in games</button>
+            <button type="button" role="tab" id="tab-hire" aria-controls="for-hire" aria-selected="false" tabindex="-1" data-for="studios">I’m hiring</button>
+            <button type="button" role="tab" id="tab-build" aria-controls="for-build" aria-selected="false" tabindex="-1" data-for="devs">I’m a developer</button>
+          </div>
+          <div class="for-panels" data-quiet>
+            <div class="for-panel" role="tabpanel" id="for-invest" aria-labelledby="tab-invest">
+              <h3>Back a game with someone who has kept big ones running.</h3>
+              <p>SCORE, my anime football game, is in development and open to investors. I also run projects of my own from first prototype to release.</p>
+              <div class="actions"><button type="button" class="btn" data-request="Investment"><span>Talk investment</span></button><a class="link" href="#building"><span>See SCORE</span></a></div>
+              <dl class="facts">
+                <div><dt>Visits on games I’ve worked on</dt><dd data-live="totalVisits">480M+</dd></div>
+                <div><dt>Highest peak, Aura Ascension</dt><dd>80K</dd></div>
+                <div><dt>Games I founded or own</dt><dd data-fact="owned">3</dd></div>
+              </dl>
+            </div>
+            <div class="for-panel" role="tabpanel" id="for-hire" aria-labelledby="tab-hire" hidden>
+              <h3>A programmer who also designs the UI, and stays for liveops.</h3>
+              <p>I’ve joined live games to ship systems, events and quality-of-life updates while they were spiking. <span id="tz-note"></span></p>
+              <div class="actions"><button type="button" class="btn" data-request="Studio role"><span>Discuss a role</span></button><button type="button" class="link" id="copy-summary"><span>Copy my summary</span></button></div>
+              <dl class="facts">
+                <div><dt>Years of experience</dt><dd>7</dd></div>
+                <div><dt>Teams and studios</dt><dd data-fact="studios">9</dd></div>
+                <div><dt>Players in those games now</dt><dd data-live="totalPlaying">—</dd></div>
+              </dl>
+            </div>
+            <div class="for-panel" role="tabpanel" id="for-build" aria-labelledby="tab-build" hidden>
+              <h3>Need a system, a frame, or a second pair of hands?</h3>
+              <p>Combat, movement, sports physics, economies, data and the UI that sits on top. Built with <span id="tools">Luau</span>. Send references and I’ll quote it.</p>
+              <div class="actions"><button type="button" class="btn" data-request="Scripting system"><span>Request a system</span></button><a class="link" href="#scripting"><span>See systems running</span></a></div>
+              <dl class="facts">
+                <div><dt>Per UI frame</dt><dd>$15</dd></div>
+                <div><dt>Or in Robux</dt><dd>3,500</dd></div>
+                <div><dt>Interfaces to look through</dt><dd data-fact="ui">23</dd></div>
+              </dl>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="for-panel" role="tabpanel" id="for-invest" aria-labelledby="tab-invest">
-        <div class="for-copy">
-          <h3>Back a game with someone who has kept big ones running.</h3>
-          <p>SCORE, my anime football game, is in development and open to investors. I also run projects of my own from first prototype to release.</p>
-          <div class="actions"><button type="button" class="btn btn-gold" data-request="Investment"><span>Talk investment</span></button><a class="btn btn-ghost" href="#building"><span>See SCORE</span></a></div>
-        </div>
-        <dl class="facts">
-          <div><dt>Visits on games I’ve worked on</dt><dd data-live="totalVisits">480M+</dd></div>
-          <div><dt>Highest peak, Aura Ascension</dt><dd>80K CCU</dd></div>
-          <div><dt>Games I founded or own</dt><dd data-fact="owned">3</dd></div>
-        </dl>
-      </div>
-      <div class="for-panel" role="tabpanel" id="for-hire" aria-labelledby="tab-hire" hidden>
-        <div class="for-copy">
-          <h3>A programmer who also designs the UI, and stays for liveops.</h3>
-          <p>I’ve joined live games to ship systems, events and quality-of-life updates while they were spiking. <span id="tz-note"></span></p>
-          <div class="actions"><button type="button" class="btn btn-gold" data-request="Studio role"><span>Discuss a role</span></button><button type="button" class="btn btn-ghost" id="copy-summary"><span>Copy my summary</span></button></div>
-        </div>
-        <dl class="facts">
-          <div><dt>Experience</dt><dd>7 years</dd></div>
-          <div><dt>Teams and studios</dt><dd data-fact="studios">9</dd></div>
-          <div><dt>Players in those games now</dt><dd data-live="totalPlaying">—</dd></div>
-        </dl>
-      </div>
-      <div class="for-panel" role="tabpanel" id="for-build" aria-labelledby="tab-build" hidden>
-        <div class="for-copy">
-          <h3>Need a system, a frame, or a second pair of hands?</h3>
-          <p>Combat, movement, sports physics, economies, data and the UI that sits on top. Send references and I’ll quote it.</p>
-          <div class="actions"><button type="button" class="btn btn-gold" data-request="Scripting system"><span>Request a system</span></button><a class="btn btn-ghost" href="#scripting"><span>See systems running</span></a></div>
-        </div>
-        <dl class="facts">
-          <div><dt>UI, per frame</dt><dd>$15</dd></div>
-          <div><dt>Or in Robux</dt><dd>3,500 R$</dd></div>
-          <div><dt>Built with</dt><dd id="tools">Luau</dd></div>
-        </dl>
       </div>
     </section>
 
-    <!-- ================= IN DEVELOPMENT ================= -->
-    <section id="building" class="building" aria-label="In development"></section>
+    <!-- ================= IN DEVELOPMENT (filled from portfolio.js) ================= -->
+    <section id="building" class="sec build-sec" data-tone="black" data-word="SCORE" aria-label="In development"></section>
 
     <!-- ================= GAMES ================= -->
-    <section id="games" class="section shell" aria-labelledby="games-title">
-      <div class="section-head reveal">
-        <h2 id="games-title" class="title" data-scramble>Games I’ve built &amp; kept running.</h2>
-        <p class="lede">Live numbers straight from Roblox. <span class="updated" data-live="updated"></span></p>
-        <div class="filters" id="game-filters" role="group" aria-label="Filter games by my role"></div>
+    <section id="games" class="sec" data-tone="white" data-word="Games" aria-labelledby="games-title">
+      <div class="shell">
+        <div class="head">
+          <div data-quiet>
+            <h2 id="games-title" class="title" data-rise>Games I’ve built &amp; kept running.</h2>
+            <p class="lede">Live numbers straight from Roblox. <span class="updated" data-live="updated"></span></p>
+            <div class="filters" id="game-filters" role="group" aria-label="Filter games by my role"></div>
+          </div>
+          <i class="obj" data-shape="avatar" aria-hidden="true"></i>
+        </div>
+        <div class="game-list" id="game-grid" data-quiet></div>
+        <div class="game-list is-small" id="game-rows" data-quiet></div>
       </div>
-      <div class="game-grid" id="game-grid"></div>
-      <div class="game-rows" id="game-rows"></div>
     </section>
 
-    <!-- ================= SCRIPTING ================= -->
-    <section id="scripting" class="section shell" aria-labelledby="scripting-title">
-      <div class="section-head reveal">
-        <h2 id="scripting-title" class="title" data-scramble>Systems, made to order.</h2>
-        <p class="lede">Every system is a <strong>custom request</strong>. Tell me what you need and I’ll quote it.</p>
-      </div>
-      <div class="lab reveal">
-        <div class="lab-list" id="lab-list" role="group" aria-label="Systems"></div>
-        <figure class="lab-stage">
-          <div class="lab-screen" id="lab-screen"></div>
-          <figcaption><p id="lab-desc"></p><button type="button" class="btn btn-gold btn-sm" id="lab-request"><span>Request this</span></button></figcaption>
-        </figure>
-      </div>
-      <div class="code-cta reveal">
-        <img class="smoke-in" src="assets/vfx/smoke.webp" alt="" aria-hidden="true" loading="lazy">
-        <div class="arts-cta">
-          <h3>Tell me the system.<br>I’ll build it.</h3>
-          <ul><li>Combat</li><li>Movement</li><li>Pets &amp; RNG</li><li>Economy</li><li>Data</li><li>Liveops</li><li>Sports physics</li><li>And more</li></ul>
+    <!-- ================= SYSTEMS ================= -->
+    <section id="scripting" class="sec" data-tone="black" data-word="Systems" aria-labelledby="scripting-title">
+      <div class="shell">
+        <div class="head">
+          <div data-quiet>
+            <h2 id="scripting-title" class="title" data-rise>Systems, made to order.</h2>
+            <p class="lede">Every system is a <strong>custom request</strong>. Tell me what you need and I’ll quote it.</p>
+          </div>
+          <i class="obj" data-shape="knot" aria-hidden="true"></i>
         </div>
-        <button type="button" class="btn btn-gold btn-lg" data-request="Scripting system"><span>Commission a system</span></button>
+        <div class="lab" id="lab">
+          <div class="lab-stage"><div class="screen" id="lab-screen"></div></div>
+          <div class="strips" id="lab-list" role="group" aria-label="Systems"></div>
+        </div>
+        <div class="lab-foot" data-quiet><h3 id="lab-name"></h3><p id="lab-desc"></p><button type="button" class="btn" id="lab-request"><span>Request this</span></button></div>
+        <div class="also reveal" data-quiet>
+          <h3>Tell me the system. I’ll build it.</h3>
+          <ul><li>Combat</li><li>Movement</li><li>Pets &amp; RNG</li><li>Economy</li><li>Data</li><li>Liveops</li><li>Sports physics</li><li>And more</li></ul>
+          <button type="button" class="btn" data-request="Scripting system"><span>Commission a system</span></button>
+        </div>
       </div>
     </section>
 
     <!-- ================= UI ================= -->
-    <section id="ui" class="section shell" aria-labelledby="ui-title">
-      <div class="section-head reveal">
-        <h2 id="ui-title" class="title" data-scramble>Interfaces, designed and wired.</h2>
-        <ul class="chips"><li>Anime</li><li>Sports</li><li>Slop</li><li class="is-figma">Made in Figma</li></ul>
-        <p class="price-line">Per frame <b>$15</b> or <b>3,500 R$</b></p>
+    <section id="ui" class="sec" data-tone="white" data-word="UI" aria-labelledby="ui-title">
+      <div class="shell">
+        <div class="head">
+          <div data-quiet>
+            <h2 id="ui-title" class="title" data-rise>Interfaces, designed and wired.</h2>
+            <p class="lede">Anime, sports, slop. <strong class="is-figma">Made in Figma</strong>, built in Studio.</p>
+          </div>
+          <i class="obj" data-shape="panels" aria-hidden="true"></i>
+        </div>
+        <div class="ui-top">
+          <figure class="ui-player"><div class="screen" id="ui-screen"></div><figcaption id="ui-dots" data-quiet></figcaption></figure>
+          <dl class="ui-price reveal" data-quiet><div><dt>per frame</dt><dd>$15</dd></div><div><dt>or in Robux</dt><dd>3,500</dd></div></dl>
+        </div>
       </div>
-      <div class="ui-motion" id="ui-motion"></div>
-      <div class="ui-grid" id="ui-grid"></div>
-      <div class="more-row"><button type="button" class="btn btn-ghost" id="ui-more"><span>Show all</span></button></div>
+      <div class="ui-flow" id="ui-flow"></div>
+      <div class="shell">
+        <div class="ui-grid" id="ui-grid"></div>
+        <div class="more-row" data-quiet><button type="button" class="btn" id="ui-more"><span>Show all</span></button></div>
+      </div>
     </section>
 
-    <!-- ================= STUDIOS + TOOLS ================= -->
-    <section id="studios" class="section shell studios-grid" aria-labelledby="studios-title">
-      <div>
-        <div class="section-head reveal">
-          <h2 id="studios-title" class="title" data-scramble>Where I’ve played.</h2>
+    <!-- ================= LATEST WORK PLACES ================= -->
+    <section id="studios" class="sec" data-tone="black" data-word="Work places" aria-labelledby="studios-title">
+      <div class="shell">
+        <div class="head">
+          <div data-quiet><h2 id="studios-title" class="title" data-rise>Latest work places.</h2></div>
+          <i class="obj" data-shape="city" aria-hidden="true"></i>
         </div>
-        <ol class="timeline" id="timeline"></ol>
-      </div>
-      <aside class="reveal" aria-labelledby="dc-title">
-        <h2 class="sr" id="dc-title">Discord profile</h2>
-        <div class="dc-card">
-          <div class="dc-banner"><img src="assets/discord/banner.webp" alt="" loading="lazy"></div>
-          <div class="dc-head">
-            <div class="dc-avatar">
-              <img class="av" src="assets/discord/avatar.webp" alt="skyvaint's Discord avatar" width="92" height="92">
-              <img class="deco" src="assets/discord/decoration.webp" alt="" loading="lazy">
-              <i class="dot" title="Status"></i>
+        <ol class="places" id="timeline" data-quiet></ol>
+        <div class="cards" data-quiet>
+          <div class="char-card" aria-label="skyvaint character card">
+            <div class="char-card-inner">
+              <img class="char-avatar" src="assets/brand/fighter-cut.webp" alt="skyvaint character art" width="1122" height="1402" loading="lazy">
+              <div class="char-plate"><strong class="char-name">skyvaint</strong><span class="char-stars" aria-label="7 stars">★★★★★★★</span><span class="char-tags">Fullstacked Luau Programmer, UI Designer, Liveops</span></div>
+              <i class="char-sheen" aria-hidden="true"></i>
             </div>
-            <span class="dc-clan"><img src="assets/discord/clan.png" alt="">SKY</span>
           </div>
-          <div class="dc-body">
-            <h3 class="dc-name">skyvaint 吾艾</h3>
+          <div class="dc-card">
+            <h3 class="sr" id="dc-title">Discord profile</h3>
+            <div class="dc-banner"><img src="assets/discord/banner.webp" alt="" loading="lazy"></div>
+            <div class="dc-head">
+              <div class="dc-avatar">
+                <img class="av" src="assets/discord/avatar.webp" alt="skyvaint's Discord avatar" width="92" height="92">
+                <img class="deco" src="assets/discord/decoration.webp" alt="" loading="lazy">
+                <i class="dot" title="Status"></i>
+              </div>
+              <span class="dc-clan"><img src="assets/discord/clan.png" alt="">SKY</span>
+            </div>
+            <strong class="dc-name">skyvaint 吾艾</strong>
             <span class="dc-user">@skyvaint</span>
-            <div class="dc-box"><b>About me</b><span class="dc-about">Roblox programmer &amp; UI designer. DMs open for commissions and investors.</span></div>
-            <a class="btn btn-gold btn-sm dc-link" href="https://discord.com/users/1367774975045406801" target="_blank" rel="noopener noreferrer"><span>Message on Discord</span></a>
-            <button type="button" class="btn btn-ghost btn-sm" id="copy-discord"><span>Copy username</span></button>
+            <p class="dc-about">Roblox programmer &amp; UI designer. DMs open for commissions and investors.</p>
+            <div class="actions"><a class="btn btn-sm dc-link" href="https://discord.com/users/1367774975045406801" target="_blank" rel="noopener noreferrer"><span>Message on Discord</span></a><button type="button" class="link" id="copy-discord"><span>Copy username</span></button></div>
           </div>
         </div>
-      </aside>
+      </div>
     </section>
 
     <!-- Client quotes: hidden until portfolio.js has some in `testimonials` -->
-    <section id="quotes" class="section shell" aria-labelledby="quotes-title" hidden>
-      <div class="section-head"><h2 id="quotes-title" class="title">What people say.</h2></div>
-      <div class="quotes" id="quotes-list"></div>
+    <section id="quotes" class="sec" data-tone="black" aria-labelledby="quotes-title" hidden>
+      <div class="shell"><h2 id="quotes-title" class="title title-m">What people say.</h2><div class="quotes" id="quotes-list"></div></div>
     </section>
 
     <!-- ================= PRICING ================= -->
-    <section id="pricing" class="section shell" aria-labelledby="pricing-title">
-      <div class="section-head reveal">
-        <h2 id="pricing-title" class="title" data-scramble>Pricing.</h2>
-        <p class="lede">Commissions are open. Final quotes depend on scope.</p>
-      </div>
-      <div class="price-grid">
-        <article class="price-card is-hot reveal" data-type="Full game">
-          <p class="price-label">Full game</p>
-          <strong class="price">$600<small>+</small></strong>
-          <p>A complete game, plus an agreed percentage for liveops.</p>
-          <button type="button" class="btn btn-gold btn-sm" data-request="Full game"><span>Request</span></button>
-        </article>
-        <article class="price-card reveal">
-          <p class="price-label">UI frame</p>
-          <strong class="price">3,500<small> R$</small></strong>
-          <p>Per UI frame, or $15. Designed in Figma, built and wired in Studio.</p>
-          <button type="button" class="btn btn-ghost btn-sm" data-request="UI frames"><span>Request</span></button>
-        </article>
-        <article class="price-card reveal">
-          <p class="price-label">Scripting</p>
-          <strong class="price">Custom</strong>
-          <p>Systems are quoted per request, based on scope and timeline.</p>
-          <button type="button" class="btn btn-ghost btn-sm" data-request="Scripting system"><span>Request</span></button>
-        </article>
-      </div>
-      <div class="pay reveal">
-        <span class="pay-label">Payment</span>
-        <ul><li>PayPal</li><li>Bank transfer</li><li>Robux</li><li>Gift cards</li><li>Discord decorations</li><li>Nameplates</li><li>Nitro</li></ul>
+    <section id="pricing" class="sec" data-tone="white" data-word="Pricing" aria-labelledby="pricing-title">
+      <div class="shell">
+        <div class="head">
+          <div data-quiet>
+            <h2 id="pricing-title" class="title" data-rise>Pricing.</h2>
+            <p class="lede">Commissions are open. Final quotes depend on scope.</p>
+          </div>
+          <i class="obj" data-shape="gem" aria-hidden="true"></i>
+        </div>
+        <div class="prices" data-quiet>
+          <article class="price-row reveal"><h3>Full game</h3><strong class="price">$600+</strong><p>A complete game, plus an agreed percentage for liveops.</p><button type="button" class="btn" data-request="Full game"><span>Request</span></button></article>
+          <article class="price-row reveal"><h3>UI frame</h3><strong class="price">3,500 R$</strong><p>Per UI frame, or $15. Designed in Figma, built and wired in Studio.</p><button type="button" class="btn" data-request="UI frames"><span>Request</span></button></article>
+          <article class="price-row reveal"><h3>Scripting</h3><strong class="price">Custom</strong><p>Systems are quoted per request, based on scope and timeline.</p><button type="button" class="btn" data-request="Scripting system"><span>Request</span></button></article>
+          <p class="pay"><b>Payment</b> PayPal, bank transfer, Robux, gift cards, Discord decorations, nameplates, Nitro.</p>
+        </div>
       </div>
     </section>
 
     <!-- ================= COMMISSION FORM ================= -->
-    <section id="commission" class="section shell commission" aria-labelledby="commission-title">
-      <div class="commission-copy">
-        <div class="section-head reveal">
-          <h2 id="commission-title" class="title" data-scramble>Let’s build your game.</h2>
-          <p class="lede">Tell me what you need. It goes straight to my Discord, and I’ll reply there.</p>
+    <section id="commission" class="sec" data-tone="black" data-word="Commission" aria-labelledby="commission-title">
+      <div class="shell ask">
+        <div class="ask-side">
+          <div data-quiet>
+            <h2 id="commission-title" class="title title-m" data-rise>Let’s build your game.</h2>
+            <p class="lede">Tell me what you need. It goes straight to my Discord, and I’ll reply there.</p>
+            <ul class="socials" id="socials"></ul>
+            <p class="clock"><b id="stat-time">--:--</b> <span>my time, <span id="stat-place">Spain</span></span></p>
+          </div>
+          <i class="obj" data-shape="plane" aria-hidden="true"></i>
         </div>
-        <ul class="socials" id="socials"></ul>
-      </div>
 
-      <form class="form reveal" id="commission-form" novalidate>
-        <div class="form-row">
-          <label class="field"><span>Name</span><input name="name" autocomplete="name" maxlength="60" placeholder="What should I call you?"></label>
-          <label class="field"><span>Discord username <b>*</b></span><input name="discord" required maxlength="40" placeholder="yourname" autocomplete="off"></label>
-        </div>
-        <div class="form-row">
-          <label class="field"><span>Project type <b>*</b></span>
-            <select name="type" required>
-              <option value="">Choose one</option>
-              <option>Full game</option><option>UI frames</option><option>Scripting system</option><option>Liveops</option><option>Investment</option><option>Studio role</option><option>Other</option>
-            </select>
-          </label>
-          <label class="field"><span>Budget</span>
-            <select name="budget">
-              <option value="">Not sure yet</option>
-              <option>Under $50</option><option>$50 – $150</option><option>$150 – $600</option><option>$600+</option><option>Robux</option><option>Revenue share</option>
-            </select>
-          </label>
-        </div>
-        <div class="form-row">
-          <label class="field"><span>Timeline</span>
-            <select name="timeline">
-              <option value="">Flexible</option>
-              <option>ASAP</option><option>1 – 2 weeks</option><option>2 – 4 weeks</option><option>1 month+</option>
-            </select>
-          </label>
-          <label class="field"><span>Game or reference link</span><input name="link" type="url" maxlength="200" placeholder="https://www.roblox.com/games/…"></label>
-        </div>
-        <label class="field"><span>What do you need? <b>*</b></span><textarea name="details" required minlength="20" maxlength="1500" rows="5" placeholder="Features, references, target devices, anything I should know."></textarea><em class="count"><b>0</b>/1500</em></label>
-        <label class="hpot" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
-        <div class="form-foot">
-          <button type="submit" class="btn btn-gold btn-lg" data-impact><span>Send request</span></button>
-          <p class="form-status" role="status" aria-live="polite"></p>
-        </div>
-      </form>
+        <form class="form" id="commission-form" novalidate data-tone-panel>
+          <div class="form-row">
+            <label class="field"><span>Name</span><input name="name" autocomplete="name" maxlength="60" placeholder="What should I call you?"></label>
+            <label class="field"><span>Discord username <b>*</b></span><input name="discord" required maxlength="40" placeholder="yourname" autocomplete="off"></label>
+          </div>
+          <div class="form-row">
+            <label class="field"><span>Project type <b>*</b></span>
+              <select name="type" required>
+                <option value="">Choose one</option>
+                <option>Full game</option><option>UI frames</option><option>Scripting system</option><option>Liveops</option><option>Investment</option><option>Studio role</option><option>Other</option>
+              </select>
+            </label>
+            <label class="field"><span>Budget</span>
+              <select name="budget">
+                <option value="">Not sure yet</option>
+                <option>Under $50</option><option>$50 – $150</option><option>$150 – $600</option><option>$600+</option><option>Robux</option><option>Revenue share</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field"><span>Timeline</span>
+              <select name="timeline">
+                <option value="">Flexible</option>
+                <option>ASAP</option><option>1 – 2 weeks</option><option>2 – 4 weeks</option><option>1 month+</option>
+              </select>
+            </label>
+            <label class="field"><span>Game or reference link</span><input name="link" type="url" maxlength="200" placeholder="https://www.roblox.com/games/…"></label>
+          </div>
+          <label class="field"><span>What do you need? <b>*</b></span><textarea name="details" required minlength="20" maxlength="1500" rows="6" placeholder="Features, references, target devices, anything I should know."></textarea><em class="count"><b>0</b>/1500</em></label>
+          <label class="hpot" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+          <div class="form-foot">
+            <button type="submit" class="btn btn-lg"><span>Send request</span></button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
     </section>
 
     <!-- ================= FAQ + TERMS ================= -->
-    <div class="shell info-grid">
-      <section id="faq" class="section" aria-labelledby="faq-title">
-        <h2 id="faq-title" class="title" data-scramble>FAQ.</h2>
-        <details class="reveal"><summary>What can I commission?</summary><p>Full games, Roblox UI and Luau systems: menus, HUDs, combat, movement, economies, data and liveops.</p></details>
-        <details class="reveal"><summary>How do I get a quote?</summary><p>Send the form above or message me on Discord with your feature list, references, target devices and timeline.</p></details>
-        <details class="reveal"><summary>Can you build for mobile and console?</summary><p>Yes. Tell me which devices you target so I can factor layout, controls and testing into the quote.</p></details>
-        <details class="reveal"><summary>Do you accept revenue share?</summary><p>Yes, with an agreed USD payment upfront. We agree on both the upfront amount and the percentage before work starts.</p></details>
+    <div class="sec info" data-tone="black"><div class="shell info-grid">
+      <section id="faq" data-word="FAQ" aria-labelledby="faq-title" data-quiet>
+        <h2 id="faq-title" class="title title-m" data-rise>FAQ.</h2>
+        <details><summary>What can I commission?</summary><p>Full games, Roblox UI and Luau systems: menus, HUDs, combat, movement, economies, data and liveops.</p></details>
+        <details><summary>How do I get a quote?</summary><p>Send the form above or message me on Discord with your feature list, references, target devices and timeline.</p></details>
+        <details><summary>Can you build for mobile and console?</summary><p>Yes. Tell me which devices you target so I can factor layout, controls and testing into the quote.</p></details>
+        <details><summary>Do you accept revenue share?</summary><p>Yes, with an agreed USD payment upfront. We agree on both the upfront amount and the percentage before work starts.</p></details>
       </section>
-      <section id="terms" class="section terms" aria-labelledby="terms-title">
-        <h2 id="terms-title" class="title" data-scramble>Terms of service.</h2>
+      <section id="terms" data-word="Terms" class="terms" aria-labelledby="terms-title" data-quiet>
+        <h2 id="terms-title" class="title title-m" data-rise>Terms of service.</h2>
         <p>By agreeing to start a commission with me, you accept the payment terms for the option we agree on.</p>
         <dl>
           <div><dt>USD</dt><dd>50% of the agreed quote is due before work starts, and 50% is due at completion.</dd></div>
@@ -375,14 +334,19 @@
           <div><dt>Revenue share</dt><dd>An agreed USD payment is due before work starts, alongside the agreed revenue share. The upfront payment covers the work even if the game underperforms.</dd></div>
         </dl>
       </section>
-    </div>
+    </div></div>
   </main>
 
-  <footer class="shell footer">
-    <a class="brand" href="#top"><img src="assets/brand/favicon.png" width="24" height="24" alt="">skyvaint<span>.</span></a>
-    <span>© <span id="year"></span> skyvaint · Fullstack Luau · Programmer &amp; UI designer</span>
-    <div class="footer-links"><span>With <a href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer">ace</a></span><a href="#terms">Terms</a><button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button></div>
+  <footer class="footer" data-tone="black">
+    <p class="last" aria-hidden="true"><span data-shape="name">SKYVAINT</span></p>
+    <div class="shell footer-row" data-quiet>
+      <span>© <span id="year"></span> skyvaint. Fullstack Luau, programmer &amp; UI designer.</span>
+      <div class="footer-links"><span>With <a href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer">ace</a></span><a href="#terms">Terms</a><button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button></div>
+    </div>
   </footer>
+
+  <canvas id="mesh" aria-hidden="true"></canvas>
+  <div class="cursor" aria-hidden="true"><i></i><b></b></div>
 
   <!-- Game details -->
   <dialog id="game-dialog" aria-labelledby="game-dialog-title">
@@ -400,19 +364,13 @@
     <button type="button" class="icon-btn lb-next" aria-label="Next">›</button>
   </dialog>
 
-  <!-- Summon animation after a commission is sent -->
+  <!-- Shown after a commission is sent -->
   <div class="summon" id="summon" hidden>
-    <div class="summon-stage">
-      <img class="summon-ring" src="assets/vfx/ring.webp" alt="">
-      <img class="summon-wings" src="assets/vfx/wings.webp" alt="">
-      <img class="summon-flare" src="assets/vfx/flare.webp" alt="">
-      <i class="summon-rays"></i>
-      <div class="summon-card">
-        <img src="assets/brand/fighter.webp" alt="">
-        <strong>Request received</strong>
-        <p>I’ll message <b class="summon-discord"></b> on Discord soon.</p>
-        <button type="button" class="btn btn-gold btn-sm summon-close"><span>Nice</span></button>
-      </div>
+    <div class="summon-card">
+      <img src="assets/brand/fighter-cut.webp" alt="">
+      <div><strong>Request received</strong>
+      <p>I’ll message <b class="summon-discord"></b> on Discord soon.</p>
+      <button type="button" class="btn btn-sm summon-close"><span>Nice</span></button></div>
     </div>
   </div>
 </body>
