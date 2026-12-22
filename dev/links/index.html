@@ -19,18 +19,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Protest+Revolution&amp;family=Yuji+Boku&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css?v=19">
-  <link rel="stylesheet" href="/assets/dev.css?v=19">
-  <script defer src="/portfolio.js?v=19"></script>
-  <script defer src="/assets/fx.js?v=19"></script>
-  <script defer src="/assets/ink-gl.js?v=19"></script>
-  <script defer src="/assets/scene.js?v=19"></script>
-  <script defer src="/assets/strokes.js?v=19"></script>
-  <script defer src="/assets/mesh.js?v=19"></script>
-  <script defer src="/assets/melt.js?v=19"></script>
-  <script defer src="/assets/sound.js?v=19"></script>
-  <script defer src="/assets/gate.js?v=19"></script>
-  <script defer src="/assets/dev.js?v=19"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=20">
+  <link rel="stylesheet" href="/assets/dev.css?v=20">
+  <script defer src="/portfolio.js?v=20"></script>
+  <script defer src="/assets/fx.js?v=20"></script>
+  <script defer src="/assets/ink-gl.js?v=20"></script>
+  <script defer src="/assets/scene.js?v=20"></script>
+  <script defer src="/assets/strokes.js?v=20"></script>
+  <script defer src="/assets/mesh.js?v=20"></script>
+  <script defer src="/assets/melt.js?v=20"></script>
+  <script defer src="/assets/sound.js?v=20"></script>
+  <script defer src="/assets/gate.js?v=20"></script>
+  <script defer src="/assets/dev.js?v=20"></script>
   <script>/* dark until ready when coming from the other place, otherwise the entrance (assets/gate.js) */
   (function (d, l) { function open() { var b = window.skyBeam = new Image(); b.src = "/assets/acts/beam-" + d.dataset.act + ".webp"; if (b.decode) b.decode().catch(function () {}); d.classList.add("is-opening"); setTimeout(function () { d.classList.remove("is-veiled", "is-opening"); }, 700); }
     try { var a = JSON.parse(sessionStorage.getItem("sky-arrive")), n = performance.getEntriesByType("navigation")[0]; sessionStorage.removeItem("sky-arrive");
@@ -60,7 +60,7 @@
     <i class="dv-obj" data-shape="chain" data-hole aria-hidden="true"></i>
   </div>
 </section>
-<section class="sec" id="list" data-tone="white" aria-label="All links">
+<section class="sec" id="list" data-tone="black" data-band aria-label="All links">
   <div class="shell">
     <div class="lk-top" data-quiet><div class="filters" id="lk-filters" role="group" aria-label="Kind of link"></div><label class="dv-find"><span class="sr">Find a link</span><input type="search" id="lk-q" placeholder="Find a link" autocomplete="off" spellcheck="false"></label></div>
     <ul class="rows lk-list" id="lk-list" data-quiet></ul>

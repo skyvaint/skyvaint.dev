@@ -14,7 +14,7 @@ import re
 import sys
 import urllib.request
 
-V = 19  # same number as in index.html
+V = 20  # same number as in index.html
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "dev", "_src")
 NAV = [("utility", "Utility"), ("updates", "Updates"), ("about", "About"), ("profiles", "Profiles"), ("links", "Links"), ("faq", "FAQ")]

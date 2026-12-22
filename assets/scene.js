@@ -7,9 +7,8 @@
    - Up to 180,000 particles with spring physics on the graphics card. They
      build the fighter, get swallowed by the hole, pour down onto the big
      numbers and then re-form as one object per page.
-   - The page is black or white (data-tone on each section). Pages meet in a
-     burning edge that never stands still: it flows and glows, and the page
-     crumbles into dust that floats up from it.
+   - The page is black. Where a section with data-band meets one without, a
+     glowing mesh runs across that never stands still.
    - A second drawing (data-shape="goku") hovers in a black aura with lightning
      running over it, and burns into particles like the fighter does.
    - Light is purple, cyan, blue and pink only, blended from page to page, and
@@ -223,7 +222,7 @@
   }`;
   const SEAM_FS = F + SEAM + `uniform vec2 res; uniform float line;
   void main(){ vec2 P=vec2(v.x,1.-v.y)*res; vec3 s=seam(P,line,0.); float run=.5+.5*sin(P.x*.0062-t*2.1+s.z*5.), far=smoothstep(${REACH}.,${REACH - 110}.,abs(P.y-line)); vec3 c=mix(mix(A,PURPLE,smoothstep(.3,.5,s.z)),mix(PINK,B,smoothstep(.62,.78,s.z)),smoothstep(.42,.6,s.z)); gl_FragColor=vec4(c*s.y*far*(1.05+2.6*run*run*run),0.); }`;
-  const OUT_FS = F + SEAM + `uniform sampler2D src,glow; uniform vec2 res; uniform float rush; uniform vec4 hit; uniform vec2 reg[4]; uniform vec4 box[12]; uniform float calm[12];
+  const OUT_FS = F + `uniform sampler2D src,glow; uniform vec2 res; uniform float rush; uniform vec4 hit; uniform vec4 box[12]; uniform float calm[12];
   vec3 knee(vec3 c){ vec3 h=max(c-.8,0.); return min(c,.8)+.2*(1.-exp(-h/.2)); }
   void main(){
     vec2 c=v-.5, w=vec2(0.); if(hit.z<1.){ vec2 d=(v-hit.xy)*vec2(asp,1.); float r=length(d)+1e-4; w=d/r*exp(-pow((r-hit.z*1.7)*9.,2.))*.02*hit.w*(1.-hit.z)/vec2(asp,1.); }
@@ -232,13 +231,8 @@
     vec3 gw=texture2D(glow,u).rgb; vec2 P=vec2(v.x,1.-v.y)*res;
     // keep the light off the words
     float q=0.; for(int i=0;i<12;i++){ if(calm[i]<=0.)continue; vec2 d=abs(P-box[i].xy)-box[i].zw; float s=length(max(d,0.))+min(max(d.x,d.y),0.); q=max(q,calm[i]*smoothstep(96.,2.,s)); }
-    float words=q; q*=1.-m.a; o*=1.-q; gw*=1.-q*.97;
-    // black or white, burning from one into the other
-    float W=reg[0].y; for(int i=1;i<4;i++){ if(reg[i].x>res.y+${REACH}.||reg[i].y==reg[i-1].y)continue; W=mix(W,reg[i].y,seam(P,reg[i].x,words).x); }
-    vec3 lit=knee(o+gw*.9);
-    vec3 s=o; float l=max(s.r,max(s.g,s.b)), sat=l>0.?1.-min(s.r,min(s.g,s.b))/l:0.; vec3 hue=l>0.?s/l:vec3(0.); vec3 wht=mix(vec3(1.),mix(vec3(0.),hue*.92,smoothstep(.12,.5,sat)),1.-exp(-max(0.,l-.06)*2.4)); float gWl=max(gw.r,max(gw.g,gw.b)), gs=gWl>0.?1.-min(gw.r,min(gw.g,gw.b))/gWl:0.; wht=mix(wht,wht*mix(vec3(1.),gw/max(gWl,1e-4),.8),(1.-exp(-gWl*1.5))*gs);
-    vec3 r=mix(lit,wht,W); r=mix(r,knee(m.rgb),m.a*W);
-    r+=(tn(gl_FragCoord.xy+floor(t*20.)*vec2(37.,17.))-.5)*.016*(1.-W); gl_FragColor=vec4(r,1.);
+    q*=1.-m.a; o*=1.-q; gw*=1.-q*.97; vec3 r=knee(o+gw*.9);
+    r+=(tn(gl_FragCoord.xy+floor(t*20.)*vec2(37.,17.))-.5)*.016; gl_FragColor=vec4(r,1.);
   }`;
 
   const draw = G.quad(gl), sim = G.program(gl, SIM_VS, "#version 300 es\nprecision mediump float;out vec4 o;void main(){o=vec4(0.);}", ["oPos", "oVel"]);
@@ -354,7 +348,7 @@
   }
   function measure() {
     const sy = scrollY, vis = (el) => el.offsetWidth > 0, spot = (el) => { const r = el.getBoundingClientRect(); return { el, x: r.left, y: r.top + sy, w: r.width, h: r.height, home: !!home?.contains(el) }; };
-    stops = $$("[data-shape]").filter(vis).map((el) => ({ ...spot(el), shape: el.dataset.shape, front: el.dataset.shape === "hero" || "front" in el.dataset })); const mid = $$("[data-core]").find(vis); hub = mid ? spot(mid) : null; quiets = $$("[data-quiet]").filter(vis).map(spot); regions = $$("[data-tone]").filter(vis).map((el) => { const s = spot(el); return { top: s.y, bottom: s.y + s.h, tone: el.dataset.tone === "white" ? 1 : 0 }; });
+    stops = $$("[data-shape]").filter(vis).map((el) => ({ ...spot(el), shape: el.dataset.shape, front: el.dataset.shape === "hero" || "front" in el.dataset })); const mid = $$("[data-core]").find(vis); hub = mid ? spot(mid) : null; quiets = $$("[data-quiet]").filter(vis).map(spot); regions = $$("[data-tone]").filter(vis).map((el) => { const s = spot(el); return { top: s.y, bottom: s.y + s.h, tone: "band" in el.dataset ? 1 : 0 }; });
     const art = stops.find((s) => s.shape === "hero"), name = art && $(".hero-name").getBoundingClientRect(); foot = art && name.right > art.x + art.w * .5 ? (name.top + sy - art.y) / art.h : 9;
     // an object is whole while its middle is between 70 % and 24 % of the window; in between, the light travels
     stops.forEach((s, i) => {
@@ -491,9 +485,9 @@
       gl.uniform2f(u.mouse, m.x, m.y); gl.uniform4fv(u.fr, box); gl.uniform4f(u.hit, ...hitAt, hitAge < 1 && hitP > .6 ? hitAge : 1, Math.min(1.4, hitP)); gl.uniform1f(u.gone, gone); gl.uniform1f(u.power, power); gl.uniform3f(u.grip, grip[0], grip[1], duo ? 0 : power); gl.uniform1f(u.dim, dim); gl.uniform1f(u.foot, s.shape === "hero" ? foot : +s.el.dataset.foot || 9); draw(); gl.blendFunc(gl.ONE, gl.ONE);
     };
     if (duo) stops.forEach((s, q) => { if (isArt(s)) drawArt(s, [s.x, s.y - y, s.w, s.h], 1 - form, .2 + .8 * smooth(.95, .35, Math.abs(i - q))); }); // the entrance: both of them, one in the light and one in the dark
-    else if (artOn) drawArt(near, fr, gone, 1);
+    else if (artOn) drawArt(near, fr, gone, near.shape === "goku" ? .72 : 1); // brighter than this, the glow washes out his lines
     if (beamAge < 1) { u = use(P.beam); gl.uniform4fv(u.beam, beam); gl.uniform1f(u.age, beamAge); draw(); }
-    // which pages are on screen, and the neon where a black one meets a white one
+    // which pages are on screen, and the moving mesh between them
     const r = Math.max(0, regions.findIndex((g) => g.bottom > y - REACH)), size = small ? 74 : 104; for (let q = 0; q < 4; q++) { const g = regions[r + q]; regF.set(g ? [g.top - y, g.tone] : [1e5, regions.at(-1)?.tone || 0], q * 2); }
     gl.enable(gl.SCISSOR_TEST); for (let q = 1; q < 4; q++) { const line = regF[q * 2]; if (line > H + REACH || line < -REACH || regF[q * 2 + 1] === regF[q * 2 - 1]) continue; const px = bh / H; gl.scissor(0, Math.max(0, Math.floor(bh - (line + REACH) * px)), bw, Math.ceil(REACH * 2 * px)); u = use(P.seam); gl.uniform1f(u.cell, size); gl.uniform1f(u.line, line); draw(); u = use(P.net); gl.uniform1f(u.cell, size); gl.uniform1f(u.line, line); gl.uniform1f(u.gap, Math.max(size * .27, W * 1.16 / NET_COLS)); gl.uniform1f(u.swing, swing); gl.uniform2f(u.ptr, (m.x * .5 + .5) * W, (m.y * .5 + .5) * H); drawNet(); } gl.disable(gl.SCISSOR_TEST);
     // bloom
@@ -502,7 +496,7 @@
 
     // which words to protect
     calmF.fill(0); let c = 0; const flash = 1 - .92 * Math.max(1 - beamAge, hitP > .6 ? clamp(1 - hitAge / .5) : 0); for (const s of quiets) { if (c > 11) break; const t = s.y - y; if (t > H + 80 || t + s.h < -80) continue; const w = s.home ? smooth(.2, 1, life) * flash : 1; if (w < .02) continue; boxF.set([s.x + s.w / 2, t + s.h / 2, s.w / 2 + 6, s.h / 2 + 6], c * 4); calmF[c++] = w; }
-    gl.disable(gl.BLEND); to(null); u = use(P.out); G.bind(gl, 0, targets.hdr.tex, u.src); G.bind(gl, 1, M[0].tex, u.glow); gl.uniform1f(u.rush, rushV); gl.uniform1f(u.cell, size); gl.uniform4f(u.hit, hitAt[0] / W, 1 - hitAt[1] / H, hitAge, Math.min(2, hitP)); gl.uniform2fv(u.reg, regF); gl.uniform4fv(u.box, boxF); gl.uniform1fv(u.calm, calmF); draw(); api.ready = true;
+    gl.disable(gl.BLEND); to(null); u = use(P.out); G.bind(gl, 0, targets.hdr.tex, u.src); G.bind(gl, 1, M[0].tex, u.glow); gl.uniform1f(u.rush, rushV); gl.uniform4f(u.hit, hitAt[0] / W, 1 - hitAt[1] / H, hitAge, Math.min(2, hitP)); gl.uniform4fv(u.box, boxF); gl.uniform1fv(u.calm, calmF); draw(); api.ready = true;
   }
   let rt; const again = () => { clearTimeout(rt); rt = setTimeout(() => { const w = innerWidth, h = canvas.clientHeight || innerHeight; if (Math.abs(w - W) > 1 || Math.abs(h - H) > 1) layout(); else measure(); }, 100); };
   addEventListener("resize", again); addEventListener("load", again); new ResizeObserver(again).observe($("main"));

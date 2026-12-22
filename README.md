@@ -8,9 +8,9 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 | --- | --- |
 | `portfolio.js` | **All editable content**: games, showreel chapters, system clips, UI shots, studios, tools, client quotes and contact links |
 | `index.html` | Page structure, pricing, FAQ and terms text. The attributes the 3D scene reads are explained at the top of `assets/scene.js` |
-| `assets/style.css` | The look: black or white pages, with purple, cyan, blue and pink as the only colours. `noscript.css` is the plain version for browsers without JavaScript |
+| `assets/style.css` | The look: black pages, with purple, cyan, blue and pink as the only colours. `noscript.css` is the plain version for browsers without JavaScript |
 | `assets/site.js` | Rendering, live stats, big numbers, clips, gallery, form |
-| `assets/scene.js` | The live 3D scene behind the page (WebGL2): black hole, fighter, particles and the mesh between black and white pages |
+| `assets/scene.js` | The live 3D scene behind the page (WebGL2): black hole, fighter, particles and the moving mesh between pages (where `data-band` starts or ends) |
 | `assets/mesh.js`, `assets/strokes.js` | The page switches: five ink slashes over a net, and the pink and blue kamehameha between the portfolio and the dev grounds |
 | `assets/melt.js` | Clips melting into each other |
 | `assets/acts/`, `assets/sfx/` | The pictures and the recordings those switches use |
@@ -51,7 +51,7 @@ New versions of skyvaint utility show up by themselves. After changing a file in
 ## Motion and weak devices
 
 - The 3D scene lowers its own resolution and particle count when frames get slow, and phones start with a third of the particles.
-- Without WebGL2, with "reduce motion" switched on in the system, or after **Pause motion** in the footer, visitors get a still black and white version with every feature.
+- Without WebGL2, with "reduce motion" switched on in the system, or after **Pause motion** in the footer, visitors get a still black version with every feature.
 - After changing a file in `assets/`, raise the `?v=` number in `index.html` so returning visitors get the new version.
 
 ## Discord webhook (commission form)
