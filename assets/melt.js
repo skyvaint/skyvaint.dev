@@ -1,8 +1,8 @@
 "use strict";
 /* ==========================================================================
-   Melt: clips never hard-cut. The picture breaks into a mesh of triangles,
-   each one bends and turns over into the next clip, and the front of the wave
-   is edged in purple, cyan, blue and pink. Both videos keep playing meanwhile.
+   Melt: clips never hard-cut. The picture burns away into the next clip from
+   where you clicked, and the fire is purple, cyan, blue and pink. Both videos
+   keep playing meanwhile.
 
    const p = Melt.player(box)
    p.to(element, {x, y})        melt from what is showing to a new <video>/<img>
@@ -11,16 +11,17 @@
    ========================================================================== */
 window.Melt = (() => {
   const G = window.InkGL, gpu = document.createElement("canvas"), MS = 1050; let gl = null, prog, draw, tried = false; const active = new Set();
-  const FS = "precision highp float;varying vec2 v;" + (G ? G.TRI : "") + `
+  const FS = "precision highp float;varying vec2 v;" + `
   uniform sampler2D A,B; uniform vec2 box,fa,fb,at; uniform float p,t,cell;
   vec3 ta(vec2 u){return texture2D(A,(clamp(u,.001,.999)-.5)*fa+.5).rgb;} vec3 tb(vec2 u){return texture2D(B,(clamp(u,.001,.999)-.5)*fb+.5).rgb;}
   vec3 hue(float h){ h=fract(h)*4.; vec3 a=vec3(.545,.24,1.),b=vec3(.12,.84,1.),c=vec3(.17,.35,1.),d=vec3(1.,.247,.643); return h<1.?mix(a,b,h):h<2.?mix(b,c,h-1.):h<3.?mix(c,d,h-2.):mix(d,a,h-3.); }
+  float h1(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+  float sn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y); }
   void main(){
-    vec2 u=vec2(v.x,1.-v.y), P=u*box; float swell=sin(3.14159*p); vec2 asp=vec2(box.x/box.y,1.);
-    P+=vec2(sin(u.y*9.+t*2.4),cos(u.x*8.-t*2.))*swell*14.; vec4 T=tri(P/cell); T.xy*=cell; vec2 C=T.xy/box; float d=length((C-at)*asp)/length(asp);
-    float l=clamp(p*2.3-d*1.05-T.z*.25,0.,1.), m=sin(3.14159*l), f=grown(l,T.w); float an=T.z*40.; vec2 off=vec2(cos(an),sin(an))*m*.075+(u-C)*m*-.55+(u-at)*m*.05;
-    vec3 a=vec3(ta(u+off*1.25).r,ta(u+off).g,ta(u+off*.75).b), b=vec3(tb(u-off*1.25*(1.-l)).r,tb(u-off*(1.-l)).g,tb(u-off*.75*(1.-l)).b); vec3 c=mix(a,b,f);
-    float rim=smoothstep(.17,0.,abs(T.w-1.+l))*step(.001,l)*step(l,.999), wire=smoothstep(.07,0.,T.w)*m; vec3 h=hue(d*1.1+T.z*.2+t*.15); c=mix(c,h*1.15,min(1.,rim+wire*.8)); c+=h*m*.1; gl_FragColor=vec4(c,1.);
+    vec2 u=vec2(v.x,1.-v.y), P=u*box/cell, asp=vec2(box.x/box.y,1.); vec2 k=vec2(sn(P*.7+t*.8),sn(P*.7+40.-t*.7))-.5; float n=sn(P*1.1+k*2.+vec2(0.,t))*.56+sn(P*2.9+k*3.+vec2(0.,t*2.))*.29+sn(P*7.5+vec2(0.,t*4.))*.15, d=length((u-at)*asp)/length(asp);
+    float l=p*1.6-d*1.02-(1.-n)*.46, f=smoothstep(-.006,.006,l)*step(.0001,p), near=exp(-abs(l)*9.), m=sin(3.14159*p); vec2 off=k*.16*near*m+(u-at)*near*m*.05;
+    vec3 a=vec3(ta(u+off*1.3).r,ta(u+off).g,ta(u+off*.7).b), b=vec3(tb(u-off*1.3).r,tb(u-off).g,tb(u-off*.7).b), c=mix(a,b,f); vec3 h=hue(d*1.1+n*.5+t*.15); float fire=exp(-abs(l)*55.)*step(.0001,p)*smoothstep(1.,.93,p);
+    c=mix(c,mix(h*1.2,vec3(1.),fire*fire*.7),min(1.,fire))+h*exp(-abs(l)*14.)*.3*m; gl_FragColor=vec4(c,1.);
   }`;
   function begin() { if (tried) return; tried = true; gl = G && G.context(gpu, { alpha: false, preserveDrawingBuffer: true }); if (gl) { prog = G.program(gl, G.QUAD, FS); draw = G.quad(gl); } }
   function setup() { begin(); if (!gl) return false; try { prog.u; } catch (err) { console.warn("Clips will swap without melting:", err.message); gl = null; } return !!gl; }

@@ -121,15 +121,14 @@ const gameRefs = new Map();
 const thumbsOf = (g) => Array.from({ length: g.thumbs || 3 }, (_, i) => `assets/games/${g.universeId}-${i + 1}.webp`);
 const roleOf = (g) => { const p = el("p", "game-role", g.role); if (g.studio) p.append(el("span", null, ", " + g.studio)); return p; };
 
-/* The game in development: giant name, its clips on one screen, Invest + follow. */
+/* The game in development: giant name, its clips on one screen, and where to follow it. */
 function renderUpcoming(g) {
   const shell = el("div", "shell"), head = el("div", "head"), copy = el("div"), obj = el("i", "obj"), grid = el("div", "build-grid"), text = el("div"), player = el("figure", "build-player"), screen = el("div", "screen"), dots = el("figcaption");
-  obj.dataset.shape = "ball"; obj.setAttribute("aria-hidden", "true"); copy.dataset.quiet = text.dataset.quiet = dots.dataset.quiet = ""; screen.dataset.cursor = "Invest";
+  obj.dataset.shape = "ball"; obj.setAttribute("aria-hidden", "true"); copy.dataset.quiet = text.dataset.quiet = dots.dataset.quiet = ""; screen.dataset.cursor = "Follow";
   const title = el("h2", "title", g.name); copy.append(el("span", "upcoming-tag", "Upcoming"), title); head.append(copy, obj);
   const genre = el("div", "genre"); (g.genre || []).forEach((x) => genre.append(el("i", null, x)));
-  const foot = el("div", "actions"), invest = el("button", "btn"); invest.type = "button"; invest.append(el("span", null, "Invest"));
-  invest.addEventListener("click", () => prefill("Investment", `I'm interested in investing in ${g.name}.\n\n`)); screen.addEventListener("click", () => invest.click());
-  foot.append(invest, outLink("Follow on Roblox", `https://www.roblox.com/games/${g.placeId}`, "link")); text.append(roleOf(g), el("p", "lede", g.blurb), genre, foot);
+  const foot = el("div", "actions"), follow = outLink("Follow on Roblox", `https://www.roblox.com/games/${g.placeId}`, "btn"); screen.addEventListener("click", () => follow.click());
+  foot.append(follow); if (g.owner) foot.append(outLink(`Owned by ${g.owner.name}`, g.owner.url, "link")); text.append(roleOf(g), el("p", "lede", g.blurb), genre, foot);
   player.append(screen, dots); grid.append(text, player); shell.append(head, grid); $("#building").append(shell);
   const stage = makeScreen(screen, [{ src: g.banner, name: "Key art", label: `${g.name} banner` }, ...(g.clips || []).map((c) => ({ ...c, name: c.short || c.label.split(",")[0] }))]); stage.dots(dots); stage.show(0);
 }
@@ -571,11 +570,11 @@ const details = form.elements.details;
 const counter = $(".count b", form);
 details.addEventListener("input", () => { counter.textContent = details.value.length; });
 
-/* Every jump between pages unfolds a mesh from where you clicked. */
+/* Every jump between pages is a cut from where you clicked (assets/mesh.js). */
 let lastClick = null; addEventListener("pointerdown", (e) => { lastClick = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
 function travel(target, after) {
-  const fresh = lastClick && performance.now() - lastClick.t < 1500, word = target.dataset.word || target.closest("[data-word]")?.dataset.word || "";
-  Mesh.go(() => { target.scrollIntoView({ behavior: "instant" }); after?.(); }, { ...(fresh ? { x: lastClick.x, y: lastClick.y } : {}), word, from: Scene.colours, to: Scene.coloursAt(target) });
+  const fresh = lastClick && performance.now() - lastClick.t < 1500;
+  Mesh.go(() => { target.scrollIntoView({ behavior: "instant" }); after?.(); }, { ...(fresh ? { x: lastClick.x, y: lastClick.y } : {}), from: Scene.colours, to: Scene.coloursAt(target) });
 }
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]');
@@ -584,7 +583,7 @@ document.addEventListener("click", (e) => {
   if (!target) return;
   e.preventDefault();
   history.pushState(null, "", a.getAttribute("href"));
-  if (target.id === "top") { Mesh.go(() => scrollTo({ top: 0, behavior: "instant" }), { word: "skyvaint", from: Scene.colours, to: Scene.coloursAt($(".hero")) }); return; }
+  if (target.id === "top") { Mesh.go(() => scrollTo({ top: 0, behavior: "instant" }), { from: Scene.colours, to: Scene.coloursAt($(".hero")) }); return; }
   travel(target, () => { target.tabIndex = -1; target.focus({ preventScroll: true }); });
 });
 
@@ -722,7 +721,7 @@ function setMenu(open) { navigation.classList.toggle("is-open", open); navToggle
 navToggle.addEventListener("click", () => setMenu(navToggle.getAttribute("aria-expanded") === "false"));
 navigation.addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && navToggle.getAttribute("aria-expanded") === "true") { setMenu(false); navToggle.focus(); } });
-const navLinks = $$("#navigation a");
+const navLinks = $$('#navigation a[href^="#"]'); // the rest lead to other pages
 const spy = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + e.target.id));
 }, { rootMargin: "-45% 0px -50% 0px" });
@@ -747,6 +746,14 @@ function tickClock() {
   catch { timeEl.textContent = new Date().toLocaleTimeString(); }
 }
 setInterval(tickClock, 1000); tickClock();
+
+/* sound: wooden blocks on every button, a drum when you hit the scene, a string for every system */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button, summary, a, .game-media, .reel .screen, #building .screen");
+  if (b) { if (!b.matches('.sound-toggle, [data-request], #lab-request, a[href^="#"], .door')) Sound.clack(); }
+  else if (e.target.closest(".hero-hit")) Sound.don(.6);
+});
+document.addEventListener("sky:enter", () => { fitted = ""; fitNumbers(); });
 
 /* headings rise word by word */
 for (const node of $$("[data-rise]")) {

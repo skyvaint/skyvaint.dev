@@ -24,6 +24,8 @@ window.FX = (() => {
     cursor.classList.toggle("is-hover", !!n && !text); cursor.classList.toggle("is-text", !!text); label.textContent = n?.dataset.cursor || "";
     const b = e.target.closest(".btn"); if (b !== pull) { if (pull) pull.style.translate = ""; pull = e.pointerType === "touch" ? null : b; }
   });
+  // an opened picture (a dialog) lies above everything else on the page, so the cursor moves up there with it
+  if (cursor.showPopover) { cursor.popover = "manual"; const raise = () => { if (cursor.matches(":popover-open")) cursor.hidePopover(); if (document.querySelector("dialog[open]")) cursor.showPopover(); }; for (const d of document.querySelectorAll("dialog")) new MutationObserver(raise).observe(d, { attributeFilter: ["open"] }); }
   document.addEventListener("mouseleave", () => { at.x = at.y = dot.x = dot.y = -99; cursor.style.transform = "translate3d(-99px,-99px,0)"; });
   addEventListener("pointerdown", () => cursor.classList.add("is-down")); addEventListener("pointerup", () => cursor.classList.remove("is-down"));
 

@@ -1,0 +1,212 @@
+[
+ {
+  "tag_name": "v4.3.1",
+  "name": "skyvaint utility 4.3.1",
+  "published_at": "2026-12-22T14:59:48Z",
+  "body": "## 4.3.1: Tween curves fixed\r\n\r\n### Fixed\r\n- **Tween curves in the Lab** kept restarting, and Back and Elastic threw the box out of the picture and made the page jump. A curve now plays once and rests at the end. Play shows it again, and a repeat of -1 keeps it going.\r\n- It waits until you have typed a number, shows where the box starts and ends, and does far less work.\r\n\r\nNew here? [4.3.0](https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v4.3.0) is the big one: friends, Classes, controllers and a wallpaper studio.\r\n\r\n## Install\r\n\r\nOn 3.x or 4.x? Settings → UPDATES → UPDATE NOW. Your settings stay as they are.\r\nOr download `SkyvaintGameLauncher-win-x64.zip`, unzip it anywhere and run `Skyvaint.exe`.\r\n",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v4.3.1",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 150698951,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v4.3.1/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v4.3.0",
+  "name": "skyvaint utility 4.3.0",
+  "published_at": "2026-12-22T14:05:25Z",
+  "body": "## 4.3.0: Friends, Classes, controllers and a wallpaper studio\r\n\r\nThe biggest update so far, for people who make Roblox games and people who play them.\r\n\r\n### Roblox\r\n- **Avatar:** your avatar in a big view, with your outfits, your items, body and skin, for each account.\r\n- **Before you play:** choose the account and the avatar, then a server. You see where servers are, how full they are, and your own private ones.\r\n- **Several Roblox at once**, with a different account in each.\r\n- See your Robux and what you spent, game by game.\r\n\r\n### Friends\r\n- Roblox, Steam and Riot friends in one list, with profiles, nicknames and join. Riot friends need the Riot Client open.\r\n- Answer friend requests and add people. Discord has a view of its own.\r\n- **Play with friends**, from any game: you host, and they join through Parsec with their own controller. Best for games made for several players on one PC.\r\n\r\n### Classes\r\n- 94 Luau and UI lessons, from the basics to elite, with code you can run right there, small tasks and a playground.\r\n\r\n### Work\r\n- MCP servers and prompts beside your code.\r\n- **Codex** next to Claude, wherever you hand over a brief.\r\n- Install the tools you need, such as Node.js, Git and Rojo, from inside skyvaint.\r\n\r\n### Your desktop\r\n- **Wallpaper studio:** moving scenes, pictures, videos, a ringed planet, a clock or your own words, for each screen.\r\n- **Widget creator:** text, pictures, apps and motion, placed where you like.\r\n- NEXUS bars go in corners or anywhere else on the screen.\r\n\r\n### Also new\r\n- **Controllers:** see every button live, and set your own bindings for skyvaint, PCSX2 and Dolphin.\r\n- Riot accounts, next to Steam and Epic.\r\n- A new Browser. Links stay inside skyvaint, and you can make it the browser for the whole PC in Settings → Browser.\r\n- A new launch, more themes with a theme maker, a quick panel, timers and alarms, and a streamer mode.\r\n- Hear yourself: your microphone played back to you, off until you switch it on.\r\n- More small tools in the Lab: 36 now.\r\n- Help, with pictures that show where things are.\r\n\r\n### Fixed\r\n- Steam friends did not load.\r\n- Claude Code was not found while it was running.\r\n- A controller used in a game no longer moves skyvaint at the same time.\r\n- The code editor did not take typing, and the Tween tool broke when you clicked an example.\r\n- The menu and the sky work less on fast screens: they stop at 120 frames a second.\r\n\r\n## Install\r\n\r\nOn 3.x or 4.x? Settings → UPDATES → UPDATE NOW. Your settings stay as they are.\r\nOr download `SkyvaintGameLauncher-win-x64.zip`, unzip it anywhere and run `Skyvaint.exe`.\r\n",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v4.3.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 150698501,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v4.3.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v4.2.0",
+  "name": "skyvaint utility 4.2.0",
+  "published_at": "2026-12-21T21:14:25Z",
+  "body": "## 4.2.0: Roblox, Media and the Lab\r\n\r\nThree new places, a page for Roblox AI in Work, and your games as a galaxy.\r\n\r\n### Roblox\r\n- What is popular now, and any game up close: players, votes, servers, passes and badges.\r\n- Sounds, models and pictures from the Creator Store, to hear and see before you use them.\r\n- The whole Roblox API with search, and news from the developer forum.\r\n\r\n### Media\r\n- Listen to the sounds, watch the videos and look at the pictures in your own folders. Sounds show their waveform, pictures their main colours.\r\n- A soundboard with sixteen pads on your keyboard, and what is playing on this PC.\r\n\r\n### The Lab: 22 small tools\r\n- **For making:** easing curves, gradients, colours, flipbooks from GIFs, clean edges for transparent pictures, icons, price curves, luck tables, short numbers, JSON to Luau, join links, code pictures, a pattern tester and more. What can be code, you copy as Luau.\r\n- **For playing:** mouse sensitivity between games, reaction time, click speed, keys, controller and screen tests, a wheel to decide.\r\n\r\n### Work, Roblox AI\r\n- Ask RoTerminal about Roblox games and their numbers. Needs a RoTerminal account; you sign in on their own page and skyvaint never sees your password.\r\n- Jobs for Claude Code, written with the live facts of the game you name.\r\n- MCP servers that need a sign-in can now be used in Agents.\r\n\r\n### Games and the menu\r\n- **Galaxy:** each game is a planet. Near the middle is what you played lately, bigger means more hours. Drag a planet and it stays where you put it.\r\n- **Trophies** in Stats: 25, worked out from your real playtimes and work. What you had already done counts from the start.\r\n- **Console menu:** a row of tiles with the games you played last below. Settings, Look, Main menu.\r\n- **Rest:** leave the menu alone for ten minutes and the planet becomes a crystal clock.\r\n\r\n### Fixed\r\n- A task given to an agent was cut off at its first line break.\r\n- Click, menu and launch sounds stayed silent for people who had \"only ambience\" on in version 3.\r\n- In the Browser, web pages could sit in the wrong place, and stay in front of the screen that shows when a game starts.\r\n- Text no longer runs together in the finder, the calendar and small windows.\r\n\r\n## Install\r\n\r\nOn 3.x or 4.x? Settings → UPDATES → UPDATE NOW. Your settings stay as they are.\r\nOr download `SkyvaintGameLauncher-win-x64.zip`, unzip it anywhere and run `Skyvaint.exe`.\r\n",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v4.2.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 148181707,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v4.2.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v4.1.0",
+  "name": "skyvaint utility 4.1.0",
+  "published_at": "2026-12-21T19:52:33Z",
+  "body": "## 4.1.0: skyvaint utility\r\n\r\nThe name is now **skyvaint utility**, and the menu is a planet.\r\n\r\n### The planet\r\n- A black Saturn in the middle of the screen, drawn live by the graphics card: cities as points of light, signals running along its wire frame, a ring of thousands of grains, and a field of dots and dust turning round it. Every place circles it; turn the ring with the arrows, the wheel or a click. Hold a direction and it keeps spinning, faster and faster, until you let go.\r\n- Opening a place dives at the planet through a warp, and it stays as a lit horizon below the page.\r\n- It follows your theme's colours. If the graphics card struggles it draws itself less sharp before it drops a frame. Settings, Look can make it softer, switch it off, or bring the menu back as a list.\r\n\r\n### Starting\r\n- Starting skyvaint fades the screen to black, a small Saturn gathers over the word STARTING, and its ring flies apart into the startup. Off together with the startup or with Movement.\r\n- Starting a game shows Saturn, lights that sweep in on their orbits and fall into it, and then the game's picture and name out of that point.\r\n- A new START button.\r\n\r\n### New\r\n- **Stats:** players in your Roblox games, hours played and worked, and how busy this PC is.\r\n- **Agents and Code** in Work: your MCP servers and their tools, and a code editor.\r\n- **Browser extensions** from a folder on this PC, such as uBlock Origin Lite. They run in the Browser's tabs only.\r\n- **A tour** that is offered on a fresh install and teaches by doing, a **guide** to every place and key, and **credits**, all in Extras.\r\n- **The panel at the tray** is new: a small Saturn, dials and a network graph. It opens with a click, never by hovering; a double click opens skyvaint.\r\n- Corner marks hold on to what you are about to press, and buttons light up under the pointer.\r\n\r\n### Fixed\r\n- An empty card reader could hold up every reading of this PC for ten seconds or more. Each drive is now read on its own.\r\n- The effects ignored the theme's colours, and the field of dots could not be seen at all.\r\n- Switching between the planet and the list menu could leave the words in a heap in the corner.\r\n- One click on a side word could open its place instead of turning it to the front.\r\n- The list of groups in Settings had a scrollbar it did not need, and the ring in Extras was drawn over its buttons.\r\n\r\n## Install\r\n\r\nOn 3.x or 4.0? Settings → UPDATES → UPDATE NOW. Your settings stay as they are.\r\nOr download `SkyvaintGameLauncher-win-x64.zip`, unzip it anywhere and run `Skyvaint.exe`.\r\n",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v4.1.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 148011805,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v4.1.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v4.0.0",
+  "name": "SKYVAINT Game Launcher 4.0.0",
+  "published_at": "2026-12-21T00:10:01Z",
+  "body": "## 4.0.0: Skyvaint\r\n\r\nThe launcher is now called **Skyvaint**, with a new look built around a moving aurora sky and a calm menu: Browser, Games, Work, Console, Extras and Settings.\r\n\r\n### Browser\r\n- A real browser inside Skyvaint: tabs down the left, pop-up sign-ins, downloads, full screen, zoom per site, find, print, bookmarks and history.\r\n- Imports bookmarks, history and open tabs from Opera GX, Opera, Chrome, Edge, Brave, Vivaldi and Firefox. Passwords and cookies are never read.\r\n- Tabs you aren't looking at go to sleep to save memory.\r\n\r\n### Games\r\n- One big picture of the chosen game with its facts beside it (played, last time, account, store), and a shelf below with arrows and a count.\r\n- Steam games without a picture of their own get their banner from Steam.\r\n- Banners tilt toward the mouse and shine; light, sparks, orbs and shooting stars move along the edges of the screen while the middle stays clear.\r\n- **Who plays?** Before an Epic, Steam or Roblox game starts, Skyvaint asks which account. Roblox takes several accounts at once, each with its own avatar outfit, plus the private server link. Starting Roblox itself asks where to go too: any of your places, or just Roblox. Settings → Games turns it off.\r\n- A background picture shared by many games (like 3.x's lightning) is hidden; the Games menu shows it again, and a game's pictures can remove it from every game at once.\r\n\r\n### Look\r\n- 32 themes, from Aurora, Synthwave and Cyberpunk to Vaporwave, Blood moon, Lava, Sakura and Ink and paper, each with its own sky, and every colour can be changed on its own.\r\n- Hover effects: all of them, colour only or none. Movement and the side lights can be turned down or off.\r\n\r\n### Lights\r\nSettings → Lights drives keyboards, mice and strips through OpenRGB: 12 effects (fire, comet, stars, police, with the music and more), per-device switches, and what happens while a game runs.\r\n\r\n### Also\r\n- Console: PS2 discs and memory cards.\r\n- Work: time, tasks, clients, commissions and a terminal. Log time by saying how long (\"2h 30m\"), set a day's total, focus sessions that tell you to take a break, a streak at your daily goal, notes for the day and a week report to copy.\r\n- Extras → Fix: go back to an earlier version and forward again, or repair Skyvaint, even when the page does not start.\r\n- Right-click the Skyvaint logo on a NEXUS bar for the stats panel; bar menus close when you click elsewhere.\r\n- Everything Skyvaint keeps is in the `data` folder beside the program. Settings → System → \"Bring in my 3.x data again\" copies 3.x in once more if you kept using it.\r\n\r\n## Install\r\n\r\nOn 3.x? Settings → UPDATES → UPDATE NOW. Your games, accounts, bars and playtime come along: on its first start Skyvaint copies 3.x's settings and never changes the originals.\r\nOr download `SkyvaintGameLauncher-win-x64.zip`, unzip it anywhere and run `Skyvaint.exe`.\r\n",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v4.0.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 147756612,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v4.0.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v3.1.1",
+  "name": "SKYVAINT Game Launcher 3.1.1",
+  "published_at": "2026-12-08T14:28:19Z",
+  "body": "## 3.1.1: smoother, the PS2 orbs are back, and the wallpaper keeps moving\r\n\r\n### Less lag\r\n- **HOME no longer stutters.** The blur behind the game list and the side panel was worked out again on every frame of the moving aurora, over most of the screen. It's gone. Over a still picture of your own the blur stays, because there it is drawn only once.\r\n- The aurora behind HOME is no longer blurred a second time by the page: it is already soft.\r\n- Settings and menus no longer blur the moving HOME behind them.\r\n- **More room for graphics.** The launcher's page may use up to 1 GB of graphics memory instead of 384 MB, and draws with 4 threads instead of 2. Full-screen covers, videos and scrolling no longer get thrown away and drawn again.\r\n- The music equaliser bars and the mini player's dots now move without repainting.\r\n\r\n### PS2 opening\r\n- **The orbs are back.** Your aurora colours rise full screen, spin faster and faster and pull into the middle. Then a flash, and the panels fly in. They show even when HOME has your own background picture, which used to hide them completely.\r\n\r\n### Wallpaper\r\n- **The desktop wallpaper no longer freezes.** When another window covered the desktop, the browser engine decided the wallpaper couldn't be seen and stopped drawing it. It didn't always notice when the desktop was back. The wallpaper now runs on its own, with that check turned off.\r\n- A watchdog restarts the effect or video if it ever stops by itself.\r\n- **HOME's background keeps moving when another window is in front**, such as a second screen or a chat. It only rests while a game is running. A mouse move or a key wakes it straight away, even when Windows doesn't say the launcher is back in front.\r\n\r\n## Install\r\n\r\nAlready on 3.x? Settings → UPDATES → UPDATE NOW. Your settings are kept. Or download `SkyvaintGameLauncher-win-x64.zip`, unzip it anywhere and run `SkyvaintGameLauncher.exe`.\r\n",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v3.1.1",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 73956405,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v3.1.1/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v3.1.0",
+  "name": "SKYVAINT Game Launcher 3.1.0",
+  "published_at": "2026-12-06T13:43:37Z",
+  "body": "## 3.1.0: widgets and game cards you can make your own, and Rainmeter skins inside the launcher\r\n\r\n### Game cards, every part\r\nNew page: Settings → CARDS. Before, the covers in GAMES, ROBLOX and APPS could only be switched between a few designs.\r\n- **Shape and size:** tall, square, wide or your own width : height, the card size, the space between cards and the corners.\r\n- **Picture:**\r\n  - A frame around the picture, like a print, in any colour.\r\n  - The colour behind missing pictures.\r\n  - A shadow under every card, and a reflection.\r\n  - Black and white until chosen, or the other cards dimmed.\r\n- **Selected and mouse over:** outline in white, the accent or your colour, at any width. A glow with its own colour and size. Lift, grow or lean in 3D, with how much. A shine that sweeps across.\r\n- **Names:** under the picture, on it or hidden; store line on or off; size, weight, font, upper case, alignment and both colours.\r\n- Four new designs to start from: Poster, Cinema, Shelf and Archive.\r\n\r\n### Rainmeter skins, run by the launcher\r\n- Run any Rainmeter skin on your desktop **without Rainmeter**: EXPLORE → Rainmeter → RUN IN LAUNCHER, or Settings → WIDGETS → ADD SKIN.\r\n- **Import a .rmskin** into the launcher's own skins folder. Community skins can be downloaded straight into the launcher too.\r\n- **Skin settings:** the skin's own [Variables] are listed and editable. Colours get a colour picker.\r\n- A skin is a widget like the others, so it gets the same size, see-through, shadow and 3D options.\r\n- What it runs:\r\n  - Meters: String, Image, Bar, Histogram, Line, Roundline, Rotator, Bitmap, Button and Shape (rectangles, ellipses, arcs, curves, paths, gradients).\r\n  - The usual measures: time, CPU, memory, disks, network, uptime, calc, loops and registry.\r\n  - Built-in versions of these plugins: now playing, system info, power, audio, quotes, process, web parser and action timer.\r\n  - Mouse actions, context menus and most bangs.\r\n- Plugin DLLs and Lua scripts are never run. A skin that needs them still shows the rest, and its settings list what stays blank.\r\n\r\n### Desktop widgets\r\n- **A new look, Studio, for new widgets:**\r\n  - A flat, nearly black panel with a hairline edge and a small accent tick.\r\n  - Condensed numbers and [ BRACKETED ] labels in a mono font, like the launcher's own headings.\r\n  - It replaces the soft glass card. Glass is still there, without the hard light band it used to have.\r\n- **Fonts by role:** one font for the text, one for numbers (time, values) and one for labels. Labels are [ BRACKETED ], SPACED CAPITALS or as written.\r\n- **Accent mark:** a tick, a top line, a side bar or corner brackets, in any colour.\r\n- **Texture:** film grain, scan lines, a dot grid or a line grid, at any strength.\r\n- **New kinds:** network, calendar, your own text with live values ({time}, {cpu}, {song}, {down}, …) and a picture.\r\n- **More layouts:**\r\n  - Clock: digital, stacked, minimal or analog.\r\n  - Music: full, one line or big cover.\r\n  - Performance: graphs, bars, rings or text, and you pick what it shows (CPU, memory, network, drives, time since start).\r\n- **Every part is yours:**\r\n  - Any installed font, its weight and letter case, the text size and alignment.\r\n  - The text, second text and accent colours.\r\n  - Background: glass, your colour, a gradient, the accent or a picture, and how solid it is.\r\n  - Corners, border and border colour.\r\n- **3D and effects:**\r\n  - Tilt left/right and up/down, leaning towards the mouse, and a shine that follows it.\r\n  - A solid depth side (direction and colour), bevel, and a soft shadow or coloured glow.\r\n  - Reflection and turn.\r\n- **Twelve quick looks** to start from: Studio, HUD, Clean, Glass, Solid card, Outline, Neon, Retro LCD, Paper, 3D block, Floating 3D, Leans to the mouse.\r\n- **App grids, icon by icon:** each app has its own name, picture, size, tile colour, name colour and click sound. For the grid: tile shape and colour, a hover effect (grow, lift, glow, lean in 3D) and depth (shadow, 3D block, reflection).\r\n- **Moving and sizing:**\r\n  - Unlock, then drag a widget anywhere, with an optional snap grid.\r\n  - Drag a corner, or use Ctrl + mouse wheel, to resize.\r\n  - Right-click a widget for Duplicate, Bigger and Smaller.\r\n- With seconds on, the clock no longer clips its last digit.\r\n- **Clicks go through:** a widget can let the mouse reach what's under it.\r\n- **Share your layout:** copy all your widgets as a code, and paste one to add someone else's. COPY LOOK TO ALL gives every widget the same look.\r\n\r\n### HOME app grid\r\n- Each app gets its own size, tile colour and name colour.\r\n- New for the whole grid: tiles (rounded, circles, squares), a name colour, lift and lean-in-3D hover effects, and 3D depth (soft shadow, 3D block, reflection).\r\n\r\n## Install\r\n\r\nAlready on 3.0? Settings → UPDATES → UPDATE NOW. Your settings are kept. Or download `SkyvaintGameLauncher-win-x64.zip`, unzip it anywhere and run `SkyvaintGameLauncher.exe`.\r\n",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v3.1.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 73955454,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v3.1.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v3.0.2",
+  "name": "SKYVAINT Game Launcher 3.0.2",
+  "published_at": "2026-11-27T16:18:57Z",
+  "body": "**Full Changelog**: https://github.com/skyvaint/skyvaint-game-launcher/compare/v3.0.1...v3.0.2",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v3.0.2",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 73835874,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v3.0.2/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v3.0.1",
+  "name": "SKYVAINT Game Launcher 3.0.1",
+  "published_at": "2026-11-27T16:12:33Z",
+  "body": "**Full Changelog**: https://github.com/skyvaint/skyvaint-game-launcher/compare/v3.0.0...v3.0.1",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v3.0.1",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 73834933,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v3.0.1/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v3.0.0",
+  "name": "SKYVAINT Game Launcher 3.0.0",
+  "published_at": "2026-11-27T15:05:10Z",
+  "body": "**Full Changelog**: https://github.com/skyvaint/skyvaint-game-launcher/compare/v2.5.1...v3.0.0",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v3.0.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 73822014,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v3.0.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v2.8.0",
+  "name": "UI Overhaul",
+  "published_at": "2026-11-07T12:26:18Z",
+  "body": "",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v2.8.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 73651933,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v2.8.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v2.5.1",
+  "name": "Updated",
+  "published_at": "2026-10-25T14:56:14Z",
+  "body": "",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v2.5.1",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 45735939,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v2.5.1/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v2.5.0",
+  "name": "",
+  "published_at": "2026-10-25T10:57:32Z",
+  "body": "",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v2.5.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 45731924,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v2.5.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v2.4.0",
+  "name": "SKYVAINT Game Launcher 2.4.0",
+  "published_at": "2026-10-24T20:21:44Z",
+  "body": "## Install\n\n1. Download **SkyvaintGameLauncher-win-x64.zip** below.\n2. Unzip it anywhere.\n3. Run **SkyvaintGameLauncher.exe**. If Windows SmartScreen appears, click **More info -> Run anyway** (the app isn't code-signed).\n\nNeeds Windows 10/11 64-bit. Nothing else to install: .NET is included and WebView2 comes with Windows.\n\nYour games, accounts and settings stay on your own PC (%APPDATA%\\SkyvaintGameLauncher).\n\n## What's new in 2.4.0\n\n- **Your own games only.** A new install starts empty and fills itself from Steam, Epic and Roblox on your PC. If a store has no games yet, a card helps you get it or sign in. If you installed 2.3.0 and saw games you don't own, they're removed automatically.\n- **Roblox friends.** Scroll down on HOME to see who's online and what they're playing, and **JOIN** them.\n- **Game details.** A new DETAILS screen with your playtime plus the store's or Roblox's description, stats and screenshots.\n- **Jump back in.** A row of what you played last.\n- **New page transition** when scrolling down to the rows.\n- **Cleaner quests.** One page with a row per section, easy keyboard and controller movement, and **Claim all**.\n- **Calmer hover sounds.** No more spam when sweeping the mouse; the gap is adjustable in Sound settings.\n- **More reliable Roblox.** Retries when Roblox is busy, and friends, player counts and Studio projects refresh by themselves.\n",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v2.4.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 43985825,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v2.4.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ },
+ {
+  "tag_name": "v2.3.0",
+  "name": "SKYVAINT Game Launcher 2.3.0",
+  "published_at": "2026-10-23T10:11:24Z",
+  "body": "## Install\n\n1. Download **SkyvaintGameLauncher-win-x64.zip** below.\n2. Unzip it anywhere.\n3. Run **SkyvaintGameLauncher.exe**. If Windows SmartScreen appears, click **More info -> Run anyway** (the app isn't code-signed).\n\nNeeds Windows 10/11 64-bit. Nothing else to install: .NET is included and WebView2 comes with Windows.\n\nYour games, accounts and settings stay on your own PC (%APPDATA%\\SkyvaintGameLauncher).",
+  "html_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/tag/v2.3.0",
+  "assets": [
+   {
+    "name": "SkyvaintGameLauncher-win-x64.zip",
+    "size": 43959814,
+    "browser_download_url": "https://github.com/skyvaint/skyvaint-game-launcher/releases/download/v2.3.0/SkyvaintGameLauncher-win-x64.zip"
+   }
+  ]
+ }
+]

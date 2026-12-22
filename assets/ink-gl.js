@@ -1,18 +1,11 @@
 "use strict";
 /* ==========================================================================
-   Shared WebGL2 toolbox: shader helpers, a noise texture, the triangle grid
-   every transition on the site is cut from, and a small real-time fluid.
+   Shared WebGL2 toolbox: shader helpers, a noise texture and a small
+   real-time fluid.
    ========================================================================== */
 window.InkGL = (() => {
   const QUAD = "attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}";
   const NOISE = "uniform sampler2D noise;float tn(vec2 p){return texture2D(noise,p/256.).r;}float fbm(vec2 p){return tn(p)*.55+tn(p*2.1+17.)*.3+tn(p*4.3+41.)*.15;}";
-  /* tri(p): which triangle of an even grid p is in. xy = its centre, z = a random
-     number for it, w = 1 in its middle and 0 on its edges. */
-  const TRI = `vec4 tri(vec2 p){ const float U=.2113248654; vec2 i=floor(p+(p.x+p.y)*.36602540378); vec2 q=p-i+(i.x+i.y)*U; vec2 o=q.x>q.y?vec2(1.,0.):vec2(0.,1.);
-    vec2 b=o-U, c=vec2(1.-2.*U); vec2 m=(b+c)/3.; float d1=abs(b.x*q.y-b.y*q.x), d2=abs(c.x*q.y-c.y*q.x), d3=abs((c.x-b.x)*(q.y-b.y)-(c.y-b.y)*(q.x-b.x));
-    return vec4(p-q+m, fract(sin(dot(i+o*.37,vec2(12.9898,78.233)))*43758.5453), min(d1,min(d2,d3))/.19245); }
-  float grown(float on,float w){ return on<=0.?0.:on>=1.?1.:smoothstep(1.-on-.05,1.-on+.05,w); }`;
-
   function context(canvas, opts) {
     const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: true, powerPreference: "high-performance", ...opts });
     if (!gl || !(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"))) return null;
@@ -121,5 +114,5 @@ window.InkGL = (() => {
     }
   }
 
-  return { QUAD, NOISE, TRI, context, program, ready, quad, texture, noiseTexture, bind, Fluid };
+  return { QUAD, NOISE, context, program, ready, quad, texture, noiseTexture, bind, Fluid };
 })();

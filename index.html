@@ -19,17 +19,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Protest+Revolution&family=Yuji+Boku&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/brand/fighter-cut.webp">
-  <link rel="stylesheet" href="assets/style.css?v=17">
-  <script defer src="portfolio.js?v=17"></script>
-  <script defer src="assets/relay.js?v=17"></script>
-  <script defer src="assets/fx.js?v=17"></script>
-  <script defer src="assets/ink-gl.js?v=17"></script>
-  <script defer src="assets/scene.js?v=17"></script>
-  <script defer src="assets/mesh.js?v=17"></script>
-  <script defer src="assets/melt.js?v=17"></script>
-  <script defer src="assets/site.js?v=17"></script>
+  <link rel="stylesheet" href="assets/style.css?v=19">
+  <script defer src="portfolio.js?v=19"></script>
+  <script defer src="assets/relay.js?v=19"></script>
+  <script defer src="assets/fx.js?v=19"></script>
+  <script defer src="assets/ink-gl.js?v=19"></script>
+  <script defer src="assets/scene.js?v=19"></script>
+  <script defer src="assets/strokes.js?v=19"></script>
+  <script defer src="assets/mesh.js?v=19"></script>
+  <script defer src="assets/melt.js?v=19"></script>
+  <script defer src="assets/sound.js?v=19"></script>
+  <script defer src="assets/gate.js?v=19"></script>
+  <script defer src="assets/site.js?v=19"></script>
   <link rel="canonical" href="https://skyvaint.com/">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"skyvaint","url":"https://skyvaint.com/","image":"https://skyvaint.com/assets/brand/share.jpg","jobTitle":"Roblox developer","knowsAbout":["Roblox","Luau","UI design","Live operations"],"sameAs":["https://www.roblox.com/users/1996540411/profile","https://x.com/skyvaint"]}</script>
+  <script>/* dark until ready when coming from the other place, otherwise the entrance (assets/gate.js) */
+  (function (d, l) { function open() { var b = window.skyBeam = new Image(); b.src = "/assets/acts/beam-" + d.dataset.act + ".webp"; if (b.decode) b.decode().catch(function () {}); d.classList.add("is-opening"); setTimeout(function () { d.classList.remove("is-veiled", "is-opening"); }, 700); }
+    try { var a = JSON.parse(sessionStorage.getItem("sky-arrive")), n = performance.getEntriesByType("navigation")[0]; sessionStorage.removeItem("sky-arrive");
+    if (a && Date.now() - a.t < 15000) { d.classList.add("is-veiled"); d.dataset.act = a.act; open(); }
+    else if (!l.hash && !/[?&]for=/.test(l.search) && !(n && n.type === "back_forward")) { d.classList.add("has-gate"); document.addEventListener("click", function (e) { if (!window.Gate && e.target.closest("#door-work")) d.classList.remove("has-gate"); }); }
+  } catch (e) {} })(document.documentElement, location);</script>
   <noscript><link rel="stylesheet" href="assets/noscript.css"></noscript>
 </head>
 <body>
@@ -40,11 +49,22 @@
     <a class="brand" href="#top" aria-label="skyvaint home"><img src="assets/brand/favicon.png" width="30" height="30" alt="">skyvaint</a>
     <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
     <nav id="navigation" aria-label="Main navigation">
-      <a href="#games">Games</a><a href="#scripting">Systems</a><a href="#ui">UI</a><a href="#studios">Experience</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="mobile-contact" href="#commission">Commission</a>
+      <a href="#games">Games</a><a href="#scripting">Systems</a><a href="#ui">UI</a><a href="#studios">Experience</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="/dev/">Dev grounds</a><a class="mobile-contact" href="#commission">Commission</a>
     </nav>
+    <button class="sound-toggle" type="button" aria-pressed="true">Sound on</button>
     <a class="btn btn-sm header-cta" href="#commission"><span>Commission</span></a>
     <i class="progress" aria-hidden="true"></i>
   </header>
+
+  <!-- ================= THE ENTRANCE =================
+       PORTFOLIO or DEV GROUNDS. Only shown on a fresh visit to the home page, see assets/gate.js. -->
+  <section class="gate" id="gate" data-tone="black" aria-label="Where do you want to go?">
+    <a class="door" id="door-work" href="#top" data-cursor="Enter" aria-label="Portfolio: games, systems, UI and prices"><i class="door-art" data-shape="fighter" data-front data-foot=".68"></i><span class="door-copy" data-quiet><b><span>PORT</span><span>FOLIO</span></b><small>Games, systems, UI and prices</small></span></a>
+    <i class="gate-core" data-core aria-hidden="true"></i>
+    <a class="door" id="door-dev" href="/dev/" data-cursor="Enter" aria-label="Dev grounds: my app, its updates, profiles and links"><i class="door-art" data-shape="goku" data-foot=".68"></i><span class="door-copy" data-quiet><b><span>DEV</span><span>GROUNDS</span></b><small>My app, its updates, profiles and links</small></span></a>
+    <h1 class="gate-who">skyvaint</h1>
+    <button class="sound-toggle" type="button" aria-pressed="true">Sound on</button>
+  </section>
 
   <main id="main">
     <!-- ================= HOME =================
@@ -97,7 +117,7 @@
     <!-- ================= AUDIENCE ================= -->
     <section id="for" class="sec for-sec" data-tone="white" data-word="Start here" aria-labelledby="for-title">
       <div class="shell for-grid">
-        <i class="for-art" data-shape="fighter"><img src="assets/brand/fighter-cut.webp" alt="" width="1122" height="1402" loading="lazy"></i>
+        <i class="for-art" data-shape="goku" data-cursor="Hold"><img src="assets/brand/goku-black.webp" alt="" width="1120" height="1649" loading="lazy"></i>
         <div class="for-main">
           <h2 id="for-title" class="title title-m" data-quiet>What brings you here?</h2>
           <div class="tabs" role="tablist" aria-label="Choose what you are looking for" data-quiet>
@@ -108,7 +128,7 @@
           <div class="for-panels" data-quiet>
             <div class="for-panel" role="tabpanel" id="for-invest" aria-labelledby="tab-invest">
               <h3>Back a game with someone who has kept big ones running.</h3>
-              <p>SCORE, my anime football game, is in development and open to investors. I also run projects of my own from first prototype to release.</p>
+              <p>SCORE, the anime football game I’m building, is now owned by <a href="https://www.roblox.com/users/4044857628/profile" target="_blank" rel="noopener noreferrer">Demyz</a> and <a href="https://www.roblox.com/communities/1018019223" target="_blank" rel="noopener noreferrer">demilian</a>, the owners of <a href="https://www.roblox.com/games/108419873026523" target="_blank" rel="noopener noreferrer">Revolver Arena</a>. I also run projects of my own from first prototype to release.</p>
               <div class="actions"><button type="button" class="btn" data-request="Investment"><span>Talk investment</span></button><a class="link" href="#building"><span>See SCORE</span></a></div>
               <dl class="facts">
                 <div><dt>Visits on games I’ve worked on</dt><dd data-live="totalVisits">480M+</dd></div>
@@ -341,7 +361,7 @@
     <p class="last" aria-hidden="true"><span data-shape="name">SKYVAINT</span></p>
     <div class="shell footer-row" data-quiet>
       <span>© <span id="year"></span> skyvaint. Fullstack Luau, programmer &amp; UI designer.</span>
-      <div class="footer-links"><span>With <a href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer">ace</a></span><a href="#terms">Terms</a><button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button></div>
+      <div class="footer-links"><span>With <a href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer">ace</a></span><a href="/dev/">Dev grounds</a><a href="#terms">Terms</a><button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button></div>
     </div>
   </footer>
 

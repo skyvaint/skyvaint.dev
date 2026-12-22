@@ -4,6 +4,13 @@
    `snapshot` values are only shown if Roblox can't be reached.
    ========================================================================== */
 window.Portfolio = {
+  /* The YOOOO between pages, and the hit that ends it. Both are cut from skyvaint's own recording.
+     Leave them empty for the built-in voice and drum. */
+  yo: "assets/sfx/yo.mp3",
+  yoHit: "assets/sfx/yo-hit.mp3",
+  /* The kamehameha, from myinstants.com/en/instant/kamehameha-fire-67210 */
+  blast: "assets/sfx/kame-fire.mp3",
+
   robloxUserId: 1996540411,
   timezone: "Europe/Madrid",
   location: "Ciudad Real, ES",
@@ -18,7 +25,7 @@ window.Portfolio = {
      or a YouTube link (opens in the details view). Leave it "" to show the
      Roblox thumbnails as a slideshow instead.
      Cards are ordered live by players online: active games first, then the
-     upcoming game (status: "upcoming", big banner + Invest), then games at 0 players
+     upcoming game (status: "upcoming", big banner + links to the game and its owner), then games at 0 players
      as smaller cards. Leave blurb "" to hide the description. */
   games: [
     {
@@ -55,9 +62,10 @@ window.Portfolio = {
     },
     {
       universeId: 10771982978, placeId: 78862803369272,
-      name: "SCORE", role: "Founder · Fullstack", studio: "skyvaint",
+      name: "SCORE", role: "Founder · Fullstack", studio: "demilian",
+      owner: { name: "Demyz", url: "https://www.roblox.com/users/4044857628/profile" },
       status: "upcoming", banner: "assets/games/score-banner.webp", genre: ["Blue Lock", "Football", "Anime"],
-      blurb: "An upcoming Blue Lock football game I'm building from the ground up. In development and open to investors.",
+      blurb: "An upcoming Blue Lock football game I'm building from the ground up. Now owned by Demyz and demilian, the owners of Revolver Arena.",
       trailer: "",
       clips: [
         { src: "assets/clips/score.mp4", label: "Match flow, from kickoff card to goal" },

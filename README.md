@@ -11,13 +11,19 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 | `assets/style.css` | The look: black or white pages, with purple, cyan, blue and pink as the only colours. `noscript.css` is the plain version for browsers without JavaScript |
 | `assets/site.js` | Rendering, live stats, big numbers, clips, gallery, form |
 | `assets/scene.js` | The live 3D scene behind the page (WebGL2): black hole, fighter, particles and the mesh between black and white pages |
-| `assets/mesh.js`, `assets/melt.js` | The page switch, and clips melting into each other |
+| `assets/mesh.js`, `assets/strokes.js` | The page switches: five ink slashes over a net, and the pink and blue kamehameha between the portfolio and the dev grounds |
+| `assets/melt.js` | Clips melting into each other |
+| `assets/acts/`, `assets/sfx/` | The pictures and the recordings those switches use |
 | `assets/ink-gl.js`, `assets/fx.js` | Shared graphics helpers; cursor and motion settings |
 | `assets/clips/` | Silent gameplay clips (`.mp4`) with a poster of the same name (`.webp`), plus `reel.mp4` |
 | `assets/vfx/`, `assets/sfx/` | Overlays and a hover sound from an earlier version, not used right now |
 | `assets/ui/`, `assets/games/`, `assets/brand/` | UI gallery, saved Roblox thumbnails and icons, avatar, favicon and `share.jpg` (the picture shown when the link is posted) |
 | `api/stats.js` | `GET /api/stats?ids=…`: live Roblox players, visits, favorites and likes, cached for 60s |
 | `api/commission.js` | `POST /api/commission`: validates the form and posts it to the Discord webhook |
+| `dev/_src/` | **Text of the dev grounds** (`/dev/`, utility, updates, about, profiles, links, FAQ). `build_dev.py` turns it into the pages |
+| `assets/dev.js`, `assets/dev.css`, `assets/dev/` | The dev pages: live versions from GitHub, page switch, small tools, look and app pictures |
+| `assets/sound.js` | Sounds of the whole site, calculated in the browser: drums, wooden blocks, a blade, a beam, and the koto string on everything you point at. The YOOOO between pages is a recording: `yo` and `yoHit` in `portfolio.js` |
+| `assets/gate.js` | The PORTFOLIO / DEV GROUNDS entrance, and the way between the two |
 | `dev_server.py` | Local preview that imitates both routes |
 
 ## Edit content
@@ -30,6 +36,17 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 - **Systems**: add an entry to `systems` with a clip and its poster.
 - **Client quotes**: add entries to `testimonials`. The section stays hidden while it is empty.
 - **Direct links**: `/?for=investors`, `/?for=studios` and `/?for=devs` open the page on that tab.
+
+## Dev grounds
+
+Edit the files in `dev/_src/`, never the built `dev/**/index.html`, then run:
+
+```
+python build_dev.py           # builds the pages
+python build_dev.py --notes   # also saves the newest release notes, shown when GitHub can't be reached
+```
+
+New versions of skyvaint utility show up by themselves. After changing a file in `assets/`, raise `V` in `build_dev.py` together with the number in `index.html`.
 
 ## Motion and weak devices
 

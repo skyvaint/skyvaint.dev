@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Built by build_dev.py from dev/_src/faq.html. Edit that file, not this one. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ, skyvaint</title>
+  <meta name="description" content="Answers about skyvaint utility, commissions and this page.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="skyvaint">
+  <meta property="og:title" content="FAQ, skyvaint">
+  <meta property="og:description" content="Answers about skyvaint utility, commissions and this page.">
+  <meta property="og:url" content="https://skyvaint.com/dev/faq/">
+  <meta property="og:image" content="https://skyvaint.com/assets/brand/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://skyvaint.com/dev/faq/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Protest+Revolution&amp;family=Yuji+Boku&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css?v=19">
+  <link rel="stylesheet" href="/assets/dev.css?v=19">
+  <script defer src="/portfolio.js?v=19"></script>
+  <script defer src="/assets/fx.js?v=19"></script>
+  <script defer src="/assets/ink-gl.js?v=19"></script>
+  <script defer src="/assets/scene.js?v=19"></script>
+  <script defer src="/assets/strokes.js?v=19"></script>
+  <script defer src="/assets/mesh.js?v=19"></script>
+  <script defer src="/assets/melt.js?v=19"></script>
+  <script defer src="/assets/sound.js?v=19"></script>
+  <script defer src="/assets/gate.js?v=19"></script>
+  <script defer src="/assets/dev.js?v=19"></script>
+  <script>/* dark until ready when coming from the other place, otherwise the entrance (assets/gate.js) */
+  (function (d, l) { function open() { var b = window.skyBeam = new Image(); b.src = "/assets/acts/beam-" + d.dataset.act + ".webp"; if (b.decode) b.decode().catch(function () {}); d.classList.add("is-opening"); setTimeout(function () { d.classList.remove("is-veiled", "is-opening"); }, 700); }
+    try { var a = JSON.parse(sessionStorage.getItem("sky-arrive")), n = performance.getEntriesByType("navigation")[0]; sessionStorage.removeItem("sky-arrive");
+    if (a && Date.now() - a.t < 15000) { d.classList.add("is-veiled"); d.dataset.act = a.act; open(); }
+    } catch (e) {} })(document.documentElement, location);</script>
+  <noscript><link rel="stylesheet" href="/assets/noscript.css"><style>.orbit{position:static!important;display:grid;gap:18px;padding:120px var(--gut)}.orbit a{position:static!important;visibility:visible!important}</style></noscript>
+</head>
+<body class="dev">
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="top">
+    <a class="brand" href="/dev/" aria-label="skyvaint, dev grounds"><img src="/assets/brand/favicon.png" width="30" height="30" alt="">skyvaint<i>dev</i></a>
+    <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="/dev/utility/">Utility</a><a href="/dev/updates/">Updates</a><a href="/dev/about/">About</a><a href="/dev/profiles/">Profiles</a><a href="/dev/links/">Links</a><a href="/dev/faq/" class="is-active" aria-current="page">FAQ</a><a class="mobile-contact" href="/">Portfolio</a>
+    </nav>
+    <button class="sound-toggle" type="button" aria-pressed="true">Sound on</button>
+    <a class="btn btn-sm header-cta" href="/"><span>Portfolio</span></a>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main id="main" data-page="faq" data-word="FAQ">
+<section class="dv-hero" data-tone="black" data-grab data-cursor="Drag, click or hold" aria-label="Questions">
+  <div class="shell dv-hero-grid">
+    <div class="dv-hero-copy" data-quiet><h1 class="title">FAQ.</h1><label class="dv-find is-big"><span class="sr">What do you want to know?</span><input type="search" id="fq-q" placeholder="What do you want to know?" autocomplete="off" spellcheck="false"></label><p class="dv-small" id="fq-hits" role="status">Type a word, or scroll.</p></div>
+    <i class="dv-obj" data-shape="ask" data-hole aria-hidden="true"></i>
+  </div>
+</section>
+<section class="sec" id="answers" data-tone="white" aria-label="Answers">
+  <div class="shell fq">
+    <div class="fq-group" data-quiet><h2 class="title title-m">The app</h2><div>
+      <details id="free"><summary>Is it free?</summary><p>Yes. Download it from <a href="/dev/utility/">the utility page</a> or from GitHub. Always get it from one of those two.</p></details>
+      <details id="warning"><summary>Why does Windows warn me about it?</summary><p>The app isn’t code-signed, so Windows doesn’t know who made it. Press More info, then Run anyway. The code is public on GitHub if you want to look first.</p></details>
+      <details id="needs"><summary>What does it need?</summary><p>Windows 10 or 11, 64-bit, and the Microsoft Edge WebView2 Runtime. Windows 11 already has it.</p></details>
+      <details id="mac"><summary>Does it work on Mac, Linux or a phone?</summary><p>No, only on Windows.</p></details>
+      <details id="data"><summary>Where are my settings and accounts kept?</summary><p>On your PC, in the <code>data</code> folder beside the program. When you add an account you sign in on that service’s own page.</p></details>
+      <details id="update"><summary>How do I update?</summary><p>In the app: Settings, then Updates. It gets the new version for you, and your settings stay as they are.</p></details>
+      <details id="back"><summary>Can I go back to an older version?</summary><p>Yes. Extras, then Fix application, can go back to an earlier version and forward again. Every version is also on <a href="/dev/updates/">the updates page</a>.</p></details>
+      <details id="remove"><summary>How do I remove it?</summary><p>Quit it from the icon beside the clock, then delete its folder. That deletes your settings too, so copy the <code>data</code> folder first if you may come back. If you made it your browser, choose another one in Windows before you delete it.</p></details>
+      <details id="bug"><summary>I found a bug. Where do I tell you?</summary><p>In <a href="https://discord.gg/KArvzTq5TA" target="_blank" rel="noopener noreferrer">the Discord</a>. Say which version you have, what you pressed and what happened. A picture helps.</p></details>
+      <details id="official"><summary>Is it made by Roblox, Steam or Sony?</summary><p>No. It isn’t connected to Roblox, Valve, Epic Games, Riot Games or Sony. Their names belong to them.</p></details>
+    </div></div>
+    <div class="fq-group" data-quiet><h2 class="title title-m">Roblox work</h2><div>
+      <details id="commission"><summary>What can I commission?</summary><p>Full games, Roblox UI and Luau systems: menus, HUDs, combat, movement, economies, data and liveops. <a href="/#pricing">Prices are on my portfolio</a>.</p></details>
+      <details id="quote"><summary>How do I get a quote?</summary><p>Send <a href="/#commission">the form</a> or message me on Discord with your features, references, devices and timeline.</p></details>
+      <details id="pay"><summary>How does payment work?</summary><p>Half before work starts and half at completion, in USD or Robux. The full terms are <a href="/#terms">on my portfolio</a>.</p></details>
+      <details id="share"><summary>Do you accept revenue share?</summary><p>Yes, with an agreed USD payment upfront. We agree on both before work starts.</p></details>
+      <details id="learn"><summary>I want to learn Luau. Where do I start?</summary><p>The app has 94 lessons, from your first line to big systems, and you run the code right there. The <a href="/dev/links/">links page</a> has good free pages too.</p></details>
+    </div></div>
+    <div class="fq-group" data-quiet><h2 class="title title-m">This page</h2><div>
+      <details id="heavy"><summary>The effects are heavy on my PC. Can I stop them?</summary><p>Yes. Press Pause motion at the bottom of any page. The page also makes the effects lighter by itself when it gets slow.</p></details>
+      <details id="sound"><summary>Can I turn the sound off?</summary><p>Yes, with the Sound button at the top. The page remembers it. All the sounds, the voice too, are made by the page itself.</p></details>
+      <details id="numbers"><summary>Are the numbers real?</summary><p>Yes. Versions come from GitHub, and players, visits and followers from Roblox, when you open the page. If one can’t be reached you see the last saved number or a dash.</p></details>
+    </div></div>
+    <p class="dv-small" id="fq-none" hidden>No answer has that word. Ask in <a href="https://discord.gg/KArvzTq5TA" target="_blank" rel="noopener noreferrer">the Discord</a>.</p>
+  </div>
+</section>
+  </main>
+
+  <footer class="footer" data-tone="black">
+    <p class="last" aria-hidden="true"><span data-shape="name">SKYVAINT</span></p>
+    <div class="shell footer-row" data-quiet>
+      <span>© <span id="year">2026</span> skyvaint</span>
+      <div class="footer-links"><span>With <a href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer">ace</a></span><a href="/">Portfolio</a><button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button></div>
+    </div>
+  </footer>
+
+  <canvas id="mesh" aria-hidden="true"></canvas>
+  <div class="cursor" aria-hidden="true"><i></i><b></b></div>
+</body>
+</html>

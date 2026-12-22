@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Built by build_dev.py from dev/_src/profiles.html. Edit that file, not this one. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profiles, skyvaint</title>
+  <meta name="description" content="skyvaint on Discord, Roblox, GitHub and X, with live numbers.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="skyvaint">
+  <meta property="og:title" content="Profiles, skyvaint">
+  <meta property="og:description" content="skyvaint on Discord, Roblox, GitHub and X, with live numbers.">
+  <meta property="og:url" content="https://skyvaint.com/dev/profiles/">
+  <meta property="og:image" content="https://skyvaint.com/assets/brand/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://skyvaint.com/dev/profiles/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Protest+Revolution&amp;family=Yuji+Boku&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/style.css?v=19">
+  <link rel="stylesheet" href="/assets/dev.css?v=19">
+  <script defer src="/portfolio.js?v=19"></script>
+  <script defer src="/assets/fx.js?v=19"></script>
+  <script defer src="/assets/ink-gl.js?v=19"></script>
+  <script defer src="/assets/scene.js?v=19"></script>
+  <script defer src="/assets/strokes.js?v=19"></script>
+  <script defer src="/assets/mesh.js?v=19"></script>
+  <script defer src="/assets/melt.js?v=19"></script>
+  <script defer src="/assets/sound.js?v=19"></script>
+  <script defer src="/assets/gate.js?v=19"></script>
+  <script defer src="/assets/dev.js?v=19"></script>
+  <script>/* dark until ready when coming from the other place, otherwise the entrance (assets/gate.js) */
+  (function (d, l) { function open() { var b = window.skyBeam = new Image(); b.src = "/assets/acts/beam-" + d.dataset.act + ".webp"; if (b.decode) b.decode().catch(function () {}); d.classList.add("is-opening"); setTimeout(function () { d.classList.remove("is-veiled", "is-opening"); }, 700); }
+    try { var a = JSON.parse(sessionStorage.getItem("sky-arrive")), n = performance.getEntriesByType("navigation")[0]; sessionStorage.removeItem("sky-arrive");
+    if (a && Date.now() - a.t < 15000) { d.classList.add("is-veiled"); d.dataset.act = a.act; open(); }
+    } catch (e) {} })(document.documentElement, location);</script>
+  <noscript><link rel="stylesheet" href="/assets/noscript.css"><style>.orbit{position:static!important;display:grid;gap:18px;padding:120px var(--gut)}.orbit a{position:static!important;visibility:visible!important}</style></noscript>
+</head>
+<body class="dev">
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="site-header" id="top">
+    <a class="brand" href="/dev/" aria-label="skyvaint, dev grounds"><img src="/assets/brand/favicon.png" width="30" height="30" alt="">skyvaint<i>dev</i></a>
+    <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
+    <nav id="navigation" aria-label="Main navigation">
+      <a href="/dev/utility/">Utility</a><a href="/dev/updates/">Updates</a><a href="/dev/about/">About</a><a href="/dev/profiles/" class="is-active" aria-current="page">Profiles</a><a href="/dev/links/">Links</a><a href="/dev/faq/">FAQ</a><a class="mobile-contact" href="/">Portfolio</a>
+    </nav>
+    <button class="sound-toggle" type="button" aria-pressed="true">Sound on</button>
+    <a class="btn btn-sm header-cta" href="/"><span>Portfolio</span></a>
+    <i class="progress" aria-hidden="true"></i>
+  </header>
+
+  <main id="main" data-page="profiles" data-word="Profiles">
+<section class="dv-hero" data-tone="black" data-grab data-cursor="Drag, click or hold" aria-label="Profiles">
+  <div class="shell dv-hero-grid">
+    <div class="dv-hero-copy" data-quiet><h1 class="title">Profiles.</h1><p class="hero-text">These are my real accounts. If one isn’t here, it isn’t me.</p><div class="actions"><a class="btn" href="#cards"><span>Meet them</span></a></div></div>
+    <i class="dv-obj" data-shape="avatar" data-hole aria-hidden="true"></i>
+  </div>
+</section>
+
+<section class="sec" id="cards" data-tone="white" aria-label="My accounts">
+  <div class="shell pf">
+    <div class="pf-list" role="group" aria-label="Accounts" data-quiet></div>
+    <div class="pf-card" data-quiet>
+      <div class="pf-pic" data-cursor="Next"><canvas aria-hidden="true"></canvas></div>
+      <div class="pf-info" aria-live="polite"><h2 id="pf-name"></h2><p id="pf-handle"></p><p id="pf-about"></p><dl class="pf-facts" id="pf-facts"></dl><div class="actions"><a class="btn" id="pf-open" target="_blank" rel="noopener noreferrer" href="https://discord.gg/KArvzTq5TA"><span>Open</span></a><button type="button" class="link" id="pf-copy"><span>Copy name</span></button></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" data-tone="black" aria-labelledby="ace-t">
+  <div class="shell"><div class="head"><div data-quiet><h2 id="ace-t" class="title" data-rise>With ace.</h2><p class="lede">skyvaint utility is designed and built by the two of us.</p><div class="actions dv-after"><a class="btn" href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer"><span>Ace’s portfolio</span></a><a class="link" href="/"><span>My portfolio</span></a></div></div><i class="obj" data-shape="chain" aria-hidden="true"></i></div></div>
+</section>
+  </main>
+
+  <footer class="footer" data-tone="black">
+    <p class="last" aria-hidden="true"><span data-shape="name">SKYVAINT</span></p>
+    <div class="shell footer-row" data-quiet>
+      <span>© <span id="year">2026</span> skyvaint</span>
+      <div class="footer-links"><span>With <a href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer">ace</a></span><a href="/">Portfolio</a><button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button></div>
+    </div>
+  </footer>
+
+  <canvas id="mesh" aria-hidden="true"></canvas>
+  <div class="cursor" aria-hidden="true"><i></i><b></b></div>
+</body>
+</html>

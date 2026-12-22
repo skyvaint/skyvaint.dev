@@ -8,16 +8,27 @@
      build the fighter, get swallowed by the hole, pour down onto the big
      numbers and then re-form as one object per page.
    - The page is black or white (data-tone on each section). Pages meet in a
-     mesh of triangles that turn over while you scroll.
+     burning edge that never stands still: it flows and glows, and the page
+     crumbles into dust that floats up from it.
+   - A second drawing (data-shape="goku") hovers in a black aura with lightning
+     running over it, and burns into particles like the fighter does.
    - Light is purple, cyan, blue and pink only, blended from page to page, and
      is masked away from everything marked data-quiet so text stays readable.
 
    Objects sit wherever the page has an element with data-shape and scroll with
    it. Nothing on the page is pinned.
+   data-hole on a page's first object: scrolling breaks it up, a black hole opens
+   in it, swallows it and pours it out as the next object (the fighter always does).
+   data-grab on an area: drag turns the objects, a click sends a shock wave, holding
+   draws the particles in. The dev pages (dev/) use both.
+   data-front on a fighter: draw him as on the home page (eyes, dark halo); data-foot = where he fades out.
+   data-core: where the hole sits when it is not behind the first object, and
+   Scene.steer = 0..1 moves the light between two objects without scrolling. The
+   entrance (gate.js) uses both.
    Weak machines get fewer particles and a lower resolution, not fewer frames.
    ========================================================================== */
 (() => {
-  const root = document.documentElement, G = window.InkGL, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const here = document.currentScript.src, root = document.documentElement, G = window.InkGL, $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   const canvas = $("#scene"), home = $(".hero");
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -25,8 +36,8 @@
   /* the only four colours on the site, and which two light each object */
   const PURPLE = "#8b3dff", CYAN = "#1fd6ff", BLUE = "#2b59ff", PINK = "#ff3fa4";
   const LIGHT = {
-    hero: [PURPLE, CYAN], n0: [PURPLE, CYAN], n1: [BLUE, CYAN], n2: [BLUE, PINK], n3: [PINK, PURPLE], fighter: [BLUE, PURPLE], ball: [BLUE, CYAN], avatar: [PINK, PURPLE],
-    knot: [PURPLE, BLUE], panels: [CYAN, BLUE], city: [PINK, PURPLE], gem: [PURPLE, CYAN], plane: [BLUE, PINK], name: [PURPLE, PINK],
+    hero: [PURPLE, CYAN], n0: [PURPLE, CYAN], n1: [BLUE, CYAN], n2: [BLUE, PINK], n3: [PINK, PURPLE], fighter: [BLUE, PURPLE], goku: [PINK, PURPLE], ball: [BLUE, CYAN], avatar: [PINK, PURPLE],
+    knot: [PURPLE, BLUE], panels: [CYAN, BLUE], city: [PINK, PURPLE], gem: [PURPLE, CYAN], plane: [BLUE, PINK], name: [PURPLE, PINK], saturn: [CYAN, PURPLE], helix: [BLUE, PINK], chain: [PURPLE, CYAN], ask: [PINK, BLUE],
   };
 
   /* Colours are blended by hue (OKLCH). The four sit side by side on the wheel, cyan - blue - purple - pink,
@@ -37,8 +48,9 @@
   const LAB = Object.fromEntries(Object.entries(LIGHT).map(([k, v]) => [k, v.map(lab)])), blend = (a, b, t) => rgb(a.map((v, i) => mix(v, b[i], t)));
 
   const api = window.Scene = {
-    hit() {}, rush() {}, kick() {}, refresh() {},
+    hit() {}, rush() {}, kick() {}, refresh() {}, at() { return null; }, spin: { a: 0, b: 0, va: 0, vb: 0, to: null, drift: 0 }, steer: null, ready: false,
     colours: [rgb(LAB.hero[0]), rgb(LAB.hero[1])],
+    coloursOf: (shape) => LAB[shape].map(rgb),
     coloursAt(target) { const n = target.matches("[data-shape]") ? target : target.querySelector("[data-shape]") || target.closest("section, footer")?.querySelector("[data-shape]"); return (LAB[n?.dataset.shape] || LAB.hero).map(rgb); },
   };
   const giveUp = (why) => { console.warn("3D scene off:", why); root.classList.add("no-gl", "static"); FX.syncStatic(); };
@@ -105,12 +117,23 @@
     vec4 D=texture2D(dye,v); o.rgb+=A*D.g*.5+B*D.b*.5; gl_FragColor=o;
   }`;
   /* the drawn fighter: solid at rest, burning away into particles */
-  const ART_FS = F + `uniform sampler2D fighter,soft,back; uniform vec2 res,mouse,kick; uniform vec4 fr,hit; uniform float gone,power,front,foot;
+  /* Hold a click on a drawing and it falls apart, triangle by triangle, starting at the pointer.
+     tri(p): the triangle p is in. xy = its centre, z = a random number for it, w = 1 in its middle and 0 on its edges */
+  const SHARDS = `uniform vec3 grip; vec4 tri(vec2 p){ const float U=.2113248654; vec2 i=floor(p+(p.x+p.y)*.36602540378); vec2 q=p-i+(i.x+i.y)*U; vec2 o=q.x>q.y?vec2(1.,0.):vec2(0.,1.);
+    vec2 b=o-U, c=vec2(1.-2.*U); vec2 m=(b+c)/3.; float d1=abs(b.x*q.y-b.y*q.x), d2=abs(c.x*q.y-c.y*q.x), d3=abs((c.x-b.x)*(q.y-b.y)-(c.y-b.y)*(q.x-b.x));
+    return vec4(p-q+m, fract(sin(dot(i+o*.37,vec2(12.9898,78.233)))*43758.5453), min(d1,min(d2,d3))/.19245); }
+  // x = how far this triangle is gone, y = its glowing edge, z = 1 where there is still picture. p slides towards the pointer
+  vec3 shard(inout vec2 p,float high){ if(grip.z<.01)return vec3(0.,0.,1.); float cell=high/19.; vec4 T=tri(p/cell); vec2 d=T.xy*cell-grip.xy; float r=length(d)/high, k=clamp(grip.z*2.3-r*2.2-T.z*.4,0.,1.05);
+    p+=(d*.35+vec2(-d.y,d.x)*.5*(T.z-.3))*k*k; float near=smoothstep(0.,.12,grip.z*2.3-r*2.2-T.z*.4+.12); return vec3(k,max(smoothstep(.1,0.,abs(T.w-k))*step(.001,k),smoothstep(.09,0.,T.w)*.55)*near*(1.-smoothstep(.85,1.05,k)),smoothstep(k-.03,k+.03,T.w+step(k,.001))); }
+  `;
+  const ART_FS = F + SHARDS + `uniform sampler2D fighter,soft,back; uniform vec2 res,mouse,kick; uniform vec4 fr,hit; uniform float gone,power,front,foot,dim;
   float g(vec2 u,vec2 c,float s){vec2 d=(u-c)*vec2(.8,1.);return exp(-dot(d,d)*s);}
   bool outside(vec2 u){return u.x<0.||u.y<0.||u.x>1.||u.y>1.;}
   float sil(vec2 u){vec2 c=clamp(u,.004,.996);return texture2D(soft,c).r*exp(-length((u-c)*vec2(.8,1.))*30.);}
+  float wide(vec2 u){vec2 c=clamp(u,.004,.996),d=(u-c)*vec2(.8,1.);return texture2D(soft,c).r*exp(-abs(d.x)*11.-max(-d.y,0.)*6.-max(d.y,0.)*26.);}
+  float sn(vec2 p){ vec2 i=floor(p)+.5,f=fract(p); f=f*f*(3.-2.*f); return mix(mix(tn(i),tn(i+vec2(1.,0.)),f.x),mix(tn(i+vec2(0.,1.)),tn(i+1.),f.x),f.y); }
   void main(){
-    vec2 p=vec2(v.x,1.-v.y)*res; vec2 u=(p-fr.xy)/fr.zw; if(u.x<-.6||u.x>1.6||u.y<-.3||u.y>1.3){gl_FragColor=vec4(0.);return;}
+    vec2 p=vec2(v.x,1.-v.y)*res; vec3 sh=shard(p,res.y); vec2 u=(p-fr.xy)/fr.zw, u0=u; if(u.x<-.6||u.x>1.6||u.y<-.3||u.y>1.3){gl_FragColor=vec4(0.);return;}
     u+=vec2(sin(t*.8)*.004,sin(t*1.3)*.007); vec2 S=vec2(.6,.74),GA=vec2(.16,.22),GB=vec2(.88,.48); float gs=g(u,S,9.),ga=g(u,GA,16.),gb=g(u,GB,18.);
     u-=mouse*(.2+1.3*gs+.9*ga+.7*gb)*.022; u-=(u-S)*sin(t*1.3+.6)*.02*gs; u+=vec2(-.045,.06)*kick.x*ga+vec2(-.05,-.05)*kick.y*gb;
     float hair=g(u,vec2(.48,.1),26.)*smoothstep(.235,.09,u.y); u.x+=(sin(u.y*38.+t*5.)*.008+sin(t*3.6+u.x*22.)*.005)*hair*(1.+power); u.y+=sin(t*4.4+u.x*30.)*.005*hair;
@@ -122,11 +145,47 @@
       float la=max(0.,dot(dir,vec2(-.8,-.6))), lb=max(0.,dot(dir,normalize(vec2(.7-mouse.x*.4,-.3-mouse.y*.5)))); vec3 c=s.rgb*mix(1.,.93-.3*smoothstep(.55,1.,u.y),front); float ln=.22+L*1.1; c+=(CYAN*la*1.3+PINK*lb*.9+PURPLE*.25)*rim*ln*mix(.35,1.25,front);
       for(int i=0;i<2;i++){ vec2 E=i==0?vec2(.466,.278):vec2(.569,.268); vec2 d=(u-E)*vec2(.8,1.); c+=mix(CYAN,vec3(1.),.45)*exp(-dot(d,d)*11000.)*(2.2+power*5.+sin(t*3.)*.3)*front; }
       o=vec4(c,1.)*al; }
-    if(front>.5)o.a=max(o.a,smoothstep(.02,.55,sil(u))*.82); // a dark halo keeps him clear of the light
+    if(front>.5){ // his aura: his outline pulled upwards by rising noise, in blue and cyan. It flares when he shoots
+      float push=.3+.7*pow(.5+.5*sin(t*1.05+1.),5.)+(kick.x+kick.y)*.9+power*1.5; vec2 q=u0*vec2(.8,1.); float n2=sn(q*vec2(6.,4.)+vec2(9.-t*.5,t*2.)), n1=sn(q*vec2(13.,6.)+vec2(n2*2.,t*4.6))*.62+sn(q*vec2(27.,13.)+vec2(n2*3.,t*8.5))*.38;
+      float S1=wide(u0+vec2((n2-.5)*.12,(n1-.12)*.25*(.5+push*.45))), aura=smoothstep(.17,.27,S1), lick=smoothstep(.1,.18,S1)*smoothstep(.36,.2,S1); vec3 hue=mix(BLUE,CYAN,smoothstep(.36,.66,n2));
+      float dark=max(aura*.5,smoothstep(.02,.55,sil(u))*.82); vec3 fire=BLUE*.06*n1*aura+hue*lick*(1.1+push*1.6);
+      float k2=floor(t*9.), web=sn(q*15.+k2*vec2(5.3,2.7)), arc=smoothstep(.035,0.,abs(web-.5))*smoothstep(.56,.7,sn(q*5.+k2*vec2(3.1,8.7))+push*.05)*smoothstep(.08,.3,S1); fire+=mix(hue,vec3(1.),.55)*arc*1.6;
+      o=vec4(o.rgb+fire*(1.-al),max(o.a,dark)); }
     if(front>.5){
       for(int i=0;i<2;i++){ vec2 E=i==0?vec2(.466,.278):vec2(.569,.268); vec2 d=(u-E)*vec2(.8,1.); float x=d.x*(i==0?-1.:1.); if(x<0.||x>.44)continue; float y=d.y+x*.4+sin(x*24.-t*5.)*.02*smoothstep(0.,.3,x), f=1.-x/.44; o.rgb+=mix(CYAN,vec3(1.),.35)*(smoothstep(.0045*f,0.,abs(y))*1.5+exp(-abs(y)*190.)*.35)*f*f*(1.+power*2.); }
       vec4 b=texture2D(back,v); float w=b.a*al*smoothstep(.34,.6,u.y); o.rgb=o.rgb*(1.-w*.55)+min(b.rgb,vec3(1.6))*w*.5; } // the near side of the disk sweeps across his legs
-    o*=on; o.rgb+=mix(PURPLE,CYAN,n)*burn*o.a*4.5; gl_FragColor=o*smoothstep(foot+.06,foot-.12,(p.y-fr.y)/fr.w);
+    o*=on; o.rgb+=mix(PURPLE,CYAN,n)*burn*o.a*4.5; o.rgb+=mix(CYAN,vec3(1.),.35)*sh.y*al*2.2; o*=sh.z; o.rgb*=dim; gl_FragColor=o*smoothstep(foot+.06,foot-.12,(p.y-fr.y)/fr.w);
+  }`;
+  /* the second drawing. art = him, fx = lightning (r), its bright edge (g), his blurred outline (b) */
+  const GOKU = 1322 / 1946, GOKU_FS = F + SHARDS + `uniform sampler2D art,fx; uniform vec2 res,mouse; uniform vec4 fr,hit; uniform float gone,power,surge,foot,dim;
+  const float RT=${GOKU.toFixed(5)};
+  float g(vec2 u,vec2 c,float s){vec2 d=(u-c)*vec2(RT,1.);return exp(-dot(d,d)*s);}
+  float sil(vec2 u){vec2 c=clamp(u,.004,.996),d=(u-c)*vec2(RT,1.);return texture2D(fx,c).b*exp(-abs(d.x)*11.-max(-d.y,0.)*6.-max(d.y,0.)*26.);}
+  float sn(vec2 p){ vec2 i=floor(p)+.5,f=fract(p); f=f*f*(3.-2.*f); return mix(mix(tn(i),tn(i+vec2(1.,0.)),f.x),mix(tn(i+vec2(0.,1.)),tn(i+1.),f.x),f.y); }
+  float within(vec2 u){vec2 s=smoothstep(vec2(0.),vec2(.05,.03),u)*smoothstep(vec2(1.),vec2(.95,.97),u);return s.x*s.y;}
+  void main(){
+    vec2 p=vec2(v.x,1.-v.y)*res; vec3 sh=shard(p,res.y); vec2 u0=(p-fr.xy)/fr.zw; if(u0.x<-.5||u0.x>1.5||u0.y<-.35||u0.y>1.2){gl_FragColor=vec4(0.);return;}
+    float push=.3+.7*pow(.5+.5*sin(t*1.15),5.)+surge*1.4+power*1.5; vec2 u=u0+vec2(sin(t*.7)*.005,sin(t*1.2)*.011); // he hovers, and his power comes in waves
+    float fl=g(u,vec2(.06,.81),16.), fr2=g(u,vec2(.88,.9),12.), chest=g(u,vec2(.5,.62),7.), hair=smoothstep(.43,.04,u.y);
+    u-=mouse*(.15+1.1*fr2+.9*fl+.55*chest-.3*hair)*.02; u-=(u-vec2(.5,.62))*sin(t*1.2+.5)*.014*chest; u+=vec2(sin(t*31.),cos(t*27.))*.0011*(fl+fr2)*push; // near parts follow the pointer more; he breathes and clenches his fists
+    u+=vec2(sin(u.y*30.+t*6.5)*.0058+sin(t*4.3+u.x*17.)*.004,sin(u.x*26.+t*7.5)*.0052)*hair*(.8+push*.7);
+    vec2 q=u0*vec2(RT,1.); float n=fbm(p*.03+vec2(sin(t*.3),t*1.7))*.75+tn(p*.16+vec2(0.,t*5.))*.25;
+    float hr=length((p-hit.xy)/res.y), hole=smoothstep(.34*hit.w,0.,hr)*smoothstep(1.,.1,hit.z)*1.1, D0=gone*1.15-.08+hole;
+    float cut=max(max(smoothstep(.07,-.01,u.x),smoothstep(.86,1.01,u.x)),smoothstep(.88,1.,u.y)*.95), D=D0+cut*.92; // the sides of the picture never stop burning away
+    float on=smoothstep(D,D+.05,n), burn=smoothstep(D+.15,D+.04,n)*on*step(.001,D);
+    // the aura: his outline, pulled upwards by noise that rises
+    float n2=sn(q*vec2(6.,4.)+vec2(t*.5,t*2.2)), n1=sn(q*vec2(13.,6.)+vec2(n2*2.,t*5.))*.62+sn(q*vec2(27.,13.)+vec2(n2*3.,t*9.))*.38, S=sil(u0+vec2((n2-.5)*.12,(n1-.12)*.26*(.55+push*.45))), gate=smoothstep(D0-.1,D0+.12,n);
+    float aura=smoothstep(.17,.27,S)*gate, lick=smoothstep(.1,.18,S)*smoothstep(.36,.2,S)*gate; vec3 hue=mix(PURPLE,PINK,smoothstep(.35,.65,n2)); vec4 o=vec4(PURPLE*.05*n1*aura,aura*.95); vec3 light=hue*lick*(1.2+push*1.7);
+    // lightning, redrawn twelve times a second like in a cartoon
+    float k=floor(t*12.); vec2 j=(vec2(tn(u*80.+k*17.),tn(u*80.+k*31.+90.))-.5)*.018; vec3 f=texture2D(fx,clamp(u+j,0.,1.)).rgb*within(u+j), f0=texture2D(fx,clamp(u,0.,1.)).rgb; float live=smoothstep(.36,.5,tn(u*5.+vec2(k*7.3,k*3.1))+.2*push-.08)*gate;
+    vec4 s=texture2D(art,clamp(u,0.,1.)); float al=smoothstep(.3,.7,s.a)*step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.)*on;
+    vec2 e=vec2(.03,.022), N=vec2(sil(u-vec2(e.x,0.))-sil(u+vec2(e.x,0.)),sil(u-vec2(0.,e.y))-sil(u+vec2(0.,e.y))); float rim=pow(clamp(length(N)*1.1,0.,1.),1.6); vec2 dir=N/(length(N)+1e-3); float L=dot(s.rgb,vec3(.3,.59,.11));
+    vec3 c=s.rgb*(1.-.5*f0.r*(1.-live))+(PINK*max(0.,dot(dir,vec2(-.8,-.6)))*1.2+PURPLE*max(0.,dot(dir,normalize(vec2(.75,-.35)-mouse*.4)))*1.3)*rim*(.2+L)*(.45+push*.55);
+    for(int i=0;i<2;i++){ vec2 d=(u-(i==0?vec2(.465,.4625):vec2(.359,.466)))*vec2(RT,1.); c+=mix(PINK,vec3(1.),.35)*(exp(-dot(d,d)*16000.)*(.9+push*1.6)+exp(-abs(d.y)*420.-d.x*d.x*900.)*push*.55); } // his eyes
+    { vec2 d=(u-vec2(.5507,.469))*vec2(RT,1.); float tw=pow(max(0.,sin(t*1.7)),18.); c+=mix(CYAN,vec3(1.),.5)*(exp(-dot(d,d)*7000.)*(.35+tw)+exp(-abs(d.x*d.y)*90000.-dot(d,d)*900.)*tw*1.6); } // the earring catches the light
+    o=mix(o,vec4(c,1.),al); light+=(hue*f.r*1.05+mix(PINK,vec3(1.),.72)*f.g*2.1)*live*(.7+push*.5);
+    float k2=floor(t*9.), web=fbm(q*8.+k2*vec2(5.3,2.7)), arc=smoothstep(.022,0.,abs(web-.5))*smoothstep(.52,.68,tn(q*5.+k2*vec2(3.1,8.7))+push*.06)*smoothstep(.08,.3,S)*(1.-al*.75)*gate; light+=mix(hue,vec3(1.),.55)*arc*2.4;
+    light+=mix(PURPLE,PINK,n)*burn*(al+aura*.4)*3.6; o.rgb+=light+mix(PINK,vec3(1.),.35)*sh.y*al*2.2; o*=sh.z; o.rgb*=dim; gl_FragColor=o*smoothstep(foot+.07,foot-.14,u0.y);
   }`;
   const BEAM_FS = F + `uniform vec2 res; uniform vec4 beam; uniform float age;
   void main(){ vec2 p=vec2(v.x,1.-v.y)*res; vec2 ab=beam.zw-beam.xy; float l=length(ab); vec2 d=ab/l,q=p-beam.xy; float x=dot(q,d),y=abs(dot(q,vec2(-d.y,d.x))); float s=clamp(x/l,0.,1.); float head=min(1.,age*5.),tail=age*1.7-.5; float m=smoothstep(tail,tail+.25,s)*step(s,head)*step(0.,x)*step(x,l); float f=1.-age;
@@ -134,7 +193,37 @@
   const COPY_FS = "precision highp float;varying vec2 v;uniform sampler2D src;void main(){gl_FragColor=vec4(texture2D(src,v).rgb,0.);}";
   const DOWN_FS = "precision highp float;varying vec2 v;uniform sampler2D src;uniform vec2 px;uniform float cut;void main(){vec3 c=texture2D(src,v).rgb*.4;c+=(texture2D(src,v+px).rgb+texture2D(src,v-px).rgb+texture2D(src,v+vec2(px.x,-px.y)).rgb+texture2D(src,v+vec2(-px.x,px.y)).rgb)*.15;if(cut>0.){c=min(c,vec3(7.));float m=max(c.r,max(c.g,c.b)),n=min(c.r,min(c.g,c.b));c*=max(smoothstep(cut,cut+.7,m-.45),smoothstep(.12,.7,m-n));}gl_FragColor=vec4(c,1.);}";
   const UP_FS = "precision highp float;varying vec2 v;uniform sampler2D src;uniform vec2 px;uniform float amt;void main(){vec3 c=texture2D(src,v).rgb*.25;c+=(texture2D(src,v+vec2(px.x,0.)).rgb+texture2D(src,v-vec2(px.x,0.)).rgb+texture2D(src,v+vec2(0.,px.y)).rgb+texture2D(src,v-vec2(0.,px.y)).rgb)*.125;c+=(texture2D(src,v+px).rgb+texture2D(src,v-px).rgb+texture2D(src,v+vec2(px.x,-px.y)).rgb+texture2D(src,v+vec2(-px.x,px.y)).rgb)*.0625;gl_FragColor=vec4(c*amt,1.);}";
-  const OUT_FS = F + G.TRI + `uniform sampler2D src,glow; uniform vec2 res; uniform float rush,cell; uniform vec4 hit; uniform vec2 reg[4]; uniform vec4 box[12]; uniform float calm[12];
+  /* The net that hangs between two pages: a real sheet of threads, seen at an angle. It waves, twists and
+     turns over by itself, swings when you scroll and gives way to the pointer. The border rides on its middle. */
+  const WAVE = "float wave(float x,float s){return s*(.46*sin(x*.0041-t*.8)+.26*sin(x*.0093+t*1.05)+.1*sin(x*.021-t*1.7));}";
+  const NET_ROWS = 14, NET_COLS = 88, NET_VS = `precision highp float; attribute vec2 a; attribute vec4 b; varying float side,wide; varying vec3 look; uniform vec2 res,ptr; uniform float t,line,cell,gap,swing;` + WAVE + `
+  vec3 at(vec2 g){ // x, y in pixels, z = how near
+    float x=g.x*gap, r=g.y, th=.55+.75*sin(x*.0034+t*.42)+.4*sin(x*.0079-t*.66)+swing*.5, c=cos(th), s=sin(th);
+    float h=sin(x*.0098+r*2.1-t*1.5)*.5+sin(x*.0171-r*3.2+t*1.1)*.3, R=cell*1.3, y=(r*c-h*s*.34)*R, z=r*s+h*c*.34;
+    vec2 q=vec2(res.x*.5+x*(1.+z*.1)+z*cell*.35,line+wave(x+res.x*.5,cell)+y*(1.+z*.2)); vec2 d=q-ptr; float l=length(d); q+=d/(l+cell*.8)*exp(-l*l/(cell*cell*4.5))*cell*.55; return vec3(q,z); }
+  void main(){ vec3 p0=at(b.xy),p1=at(b.zw), p=a.x<0.?p0:p1; vec2 g=a.x<0.?b.xy:b.zw, d=normalize(p1.xy-p0.xy+1e-4); wide=.75+.35*p.z; side=a.y*(wide+1.2); vec2 P=p.xy+vec2(-d.y,d.x)*side; float x=g.x*gap;
+    float edge=1.-pow(abs(g.y),3.), run=pow(.5+.5*sin(x*.0052-t*1.9+g.y*1.4),10.), run2=pow(.5+.5*sin(x*.0037+t*1.3-g.y*2.2+2.),16.); look=vec3((.2+.3*smoothstep(-1.,1.,p.z))*edge*(.55+.45*sin(x*.0061-t*.5+g.y))+(run+run2)*edge*1.5,.5+.5*sin(x*.0029+g.y*.9-t*.35),p.z);
+    gl_Position=vec4(P.x/res.x*2.-1.,1.-P.y/res.y*2.,0.,1.); }`;
+  const NET_FS = `precision highp float; varying float side,wide; varying vec3 look; uniform vec3 A,B; void main(){ float k=1.-smoothstep(wide-.6,wide+.6,abs(side)); vec3 c=mix(mix(A,B,smoothstep(.0,.6,look.y)),vec3(1.,.16,.62),smoothstep(.62,1.,look.y)); gl_FragColor=vec4(c*k*look.x*1.7,0.); }`;
+  /* Where two pages meet, the upper one burns away into the lower. x = how much of the lower page shows here,
+     y = neon, z = a number that picks its colour. The edge is noise that keeps flowing, and dust rises from it. */
+  const REACH = 360, SEAM = WAVE + `uniform float cell;
+  float sn(vec2 p){ vec2 i=floor(p)+.5,f=fract(p); f=f*f*(3.-2.*f); return mix(mix(tn(i),tn(i+vec2(1.,0.)),f.x),mix(tn(i+vec2(0.,1.)),tn(i+1.),f.x),f.y); }
+  vec3 seam(vec2 P,float edge,float quiet){
+    float d=P.y-edge; if(abs(d)>${REACH}.)return vec3(step(0.,d),0.,0.);
+    vec2 q=P/cell; vec2 w=vec2(sn(q*.55+vec2(t*.13,t*.21)),sn(q*.55+vec2(40.-t*.11,t*.17)))-.5;
+    float n=sn(q*vec2(.62,.8)+w*2.6+vec2(0.,t*.34))*.6+sn(q*1.9+w*3.2+vec2(7.,t*.75))*.27+sn(q*5.2+w*4.+vec2(t*.3,t*1.5))*.13;
+    float f=d-wave(P.x,cell)+(n-.5)*cell*.95, hot=exp(-abs(f)*.13), fill=smoothstep(-1.1,1.1,f), tint=sn(q*.4+vec2(t*.25,9.));
+    float neon=hot*.8+exp(-abs(f)*.03)*.14; // the glowing edge
+    for(int i=0;i<2;i++){ // dust
+      float z=i==0?13.:23.; vec2 p=P+vec2(sin(P.y*.018+t*.8+float(i)*2.)*9.,t*(i==0?46.:27.)), c=floor(p/z), h=vec2(tn(c*1.7+3.5),tn(c*2.3+81.5)), g=(fract(p/z)-.5-(h-.5)*.5)*z;
+      float k=clamp((.36*exp(-abs(f+18.)/(cell*.62))-abs(h.x*2.-1.))*4.,0.,1.), e=length(g)-z*.2*k*(.5+h.y*.6); if(k<=0.)continue;
+      fill=mix(fill,1.-fill,smoothstep(.7,-.7,e)*(1.-quiet)); float l=exp(-abs(e)*.8)*k*.9; if(l>neon){neon=l;tint=h.y;} }
+    return vec3(fill,neon,tint);
+  }`;
+  const SEAM_FS = F + SEAM + `uniform vec2 res; uniform float line;
+  void main(){ vec2 P=vec2(v.x,1.-v.y)*res; vec3 s=seam(P,line,0.); float run=.5+.5*sin(P.x*.0062-t*2.1+s.z*5.), far=smoothstep(${REACH}.,${REACH - 110}.,abs(P.y-line)); vec3 c=mix(mix(A,PURPLE,smoothstep(.3,.5,s.z)),mix(PINK,B,smoothstep(.62,.78,s.z)),smoothstep(.42,.6,s.z)); gl_FragColor=vec4(c*s.y*far*(1.05+2.6*run*run*run),0.); }`;
+  const OUT_FS = F + SEAM + `uniform sampler2D src,glow; uniform vec2 res; uniform float rush; uniform vec4 hit; uniform vec2 reg[4]; uniform vec4 box[12]; uniform float calm[12];
   vec3 knee(vec3 c){ vec3 h=max(c-.8,0.); return min(c,.8)+.2*(1.-exp(-h/.2)); }
   void main(){
     vec2 c=v-.5, w=vec2(0.); if(hit.z<1.){ vec2 d=(v-hit.xy)*vec2(asp,1.); float r=length(d)+1e-4; w=d/r*exp(-pow((r-hit.z*1.7)*9.,2.))*.02*hit.w*(1.-hit.z)/vec2(asp,1.); }
@@ -143,18 +232,17 @@
     vec3 gw=texture2D(glow,u).rgb; vec2 P=vec2(v.x,1.-v.y)*res;
     // keep the light off the words
     float q=0.; for(int i=0;i<12;i++){ if(calm[i]<=0.)continue; vec2 d=abs(P-box[i].xy)-box[i].zw; float s=length(max(d,0.))+min(max(d.x,d.y),0.); q=max(q,calm[i]*smoothstep(96.,2.,s)); }
-    q*=1.-m.a; o*=1.-q; gw*=1.-q*.97;
-    // black or white, turning over triangle by triangle
-    vec4 T=tri(P/cell); T.xy*=cell; float rim=0., W=reg[0].y;
-    for(int i=1;i<4;i++){ if(reg[i].x>res.y+150.)continue; float on=clamp((T.y-reg[i].x+(T.z-.5)*120.)/170.+.5,0.,1.), f=grown(on,T.w); if(reg[i].y!=W)rim=max(rim*(1.-f),smoothstep(.2,0.,abs(T.w-1.+on))*step(.001,on)*step(on,.999)); W=mix(W,reg[i].y,f); }
+    float words=q; q*=1.-m.a; o*=1.-q; gw*=1.-q*.97;
+    // black or white, burning from one into the other
+    float W=reg[0].y; for(int i=1;i<4;i++){ if(reg[i].x>res.y+${REACH}.||reg[i].y==reg[i-1].y)continue; W=mix(W,reg[i].y,seam(P,reg[i].x,words).x); }
     vec3 lit=knee(o+gw*.9);
     vec3 s=o; float l=max(s.r,max(s.g,s.b)), sat=l>0.?1.-min(s.r,min(s.g,s.b))/l:0.; vec3 hue=l>0.?s/l:vec3(0.); vec3 wht=mix(vec3(1.),mix(vec3(0.),hue*.92,smoothstep(.12,.5,sat)),1.-exp(-max(0.,l-.06)*2.4)); float gWl=max(gw.r,max(gw.g,gw.b)), gs=gWl>0.?1.-min(gw.r,min(gw.g,gw.b))/gWl:0.; wht=mix(wht,wht*mix(vec3(1.),gw/max(gWl,1e-4),.8),(1.-exp(-gWl*1.5))*gs);
-    vec3 r=mix(lit,wht,W); r=mix(r,knee(m.rgb),m.a*W); r=mix(r,mix(mix(A,B,T.z),PINK,step(.8,T.z)),min(rim,1.)*.95);
+    vec3 r=mix(lit,wht,W); r=mix(r,knee(m.rgb),m.a*W);
     r+=(tn(gl_FragCoord.xy+floor(t*20.)*vec2(37.,17.))-.5)*.016*(1.-W); gl_FragColor=vec4(r,1.);
   }`;
 
   const draw = G.quad(gl), sim = G.program(gl, SIM_VS, "#version 300 es\nprecision mediump float;out vec4 o;void main(){o=vec4(0.);}", ["oPos", "oVel"]);
-  const P = { dot: G.program(gl, DOT_VS, DOT_FS), back: G.program(gl, G.QUAD, BACK_FS), art: G.program(gl, G.QUAD, ART_FS), beam: G.program(gl, G.QUAD, BEAM_FS), copy: G.program(gl, G.QUAD, COPY_FS), down: G.program(gl, G.QUAD, DOWN_FS), up: G.program(gl, G.QUAD, UP_FS), out: G.program(gl, G.QUAD, OUT_FS) };
+  const P = { dot: G.program(gl, DOT_VS, DOT_FS), back: G.program(gl, G.QUAD, BACK_FS), art: G.program(gl, G.QUAD, ART_FS), goku: G.program(gl, G.QUAD, GOKU_FS), beam: G.program(gl, G.QUAD, BEAM_FS), seam: G.program(gl, G.QUAD, SEAM_FS), net: G.program(gl, NET_VS, NET_FS), copy: G.program(gl, G.QUAD, COPY_FS), down: G.program(gl, G.QUAD, DOWN_FS), up: G.program(gl, G.QUAD, UP_FS), out: G.program(gl, G.QUAD, OUT_FS) };
   const fluid = new G.Fluid(gl, draw, small ? 160 : 256, small ? 56 : 88), compiled = G.ready(gl, [sim, ...Object.values(P), ...Object.values(fluid.p)]);
 
   /* ================================================================= shapes
@@ -210,6 +298,7 @@
     }
     const pick = sampler(x, w, h, () => 1); return () => { const [a, b] = pick(); return [a * r.width, b * r.height]; };
   }
+  const deep = (u, w) => { const g = (x, y, s) => Math.exp(-(((u - x) * GOKU) ** 2 + (w - y) ** 2) * s); return g(.88, .9, 12) * .55 + g(.06, .81, 16) * .45 + g(.5, .62, 7) * .3 + g(.45, .45, 20) * .2 - .15; };
   const relief = (u, w) => { const g = (x, y, s) => Math.exp(-(((u - x) * .8) ** 2 + (w - y) ** 2) * s); return g(.6, .74, 9) * .6 + g(.16, .22, 16) * .42 + g(.88, .48, 18) * .34 + g(.5, .35, 8) * .16 - .15; };
   const MAKE = {
     ball: () => { // football: 12 pentagons, 20 hexagons
@@ -228,6 +317,27 @@
     },
     panels: () => boxes([[0, 0, -.45, 1.75, 1.1, .012, .6], [-.26, .06, 0, 1.08, .8, .012], [.58, -.15, .32, .58, .9, .012], [-.26, .38, .02, 1.03, .1, .012, 1.2], ...[0, 1, 2].map((i) => [-.6 + i * .34, .02, .06, .28, .44, .012, .9]), ...[0, 1, 2, 3].map((i) => [.58, .15 - i * .18, .38, .47, .1, .012, .9]), [-.42, -.41, .46, .52, .16, .012, 1.3]]),
     city: () => { const l = [], H = [[.5, .9, .35, .7], [1.25, .45, 1.6, .55], [.4, 1.35, .8, 1.05], [.75, .3, 1.1, .45]]; H.forEach((row, i) => row.forEach((h, j) => { const x = (i - 1.5) * .42, z = (j - 1.5) * .42; l.push([x, h / 2 - .78, z, .27, h, .27]); if (h > 1) l.push([x, h - .78 + .09, z, .13, .18, .13]); })); l.push([0, -.79, 0, 1.75, .015, 1.75, .7]); return wires(l); },
+    saturn: () => { // the planet of skyvaint utility: a wire globe, a ring of grains with gaps in it, and moons on their own orbits
+      const orbits = [[1.98, .52, .05], [1.98, 1.57, .034], [1.98, 3.67, .044], [1.98, 5.76, .03]];
+      return () => {
+        const k = R(); if (k < .36) { const lat = R() < .5, a = lat ? R() * TAU : Math.floor(R() * 24) / 24 * TAU, y = lat ? Math.sin((Math.floor(R() * 13) - 6) / 13 * Math.PI) : R() * 2 - 1, q = Math.sqrt(1 - y * y), city = R() < .3; return [Math.cos(a) * q * .66, y * .66, Math.sin(a) * q * .66, city ? 1 : .34]; }
+        if (k < .93) { let d; do d = Math.sqrt(.92 ** 2 + R() * (1.68 ** 2 - .92 ** 2)); while ((d > 1.27 && d < 1.34) || (d > 1.52 && d < 1.545) || R() < .35 + .35 * Math.sin(d * 46)); const a = R() * TAU; return [Math.cos(a) * d, (R() - .5) * .012, Math.sin(a) * d, .3 + .55 * R() * (1.9 - d)]; }
+        const [d, a0, size] = orbits[R() * 4 | 0]; if (R() < .4) { const a = a0 - R() * .4; return [Math.cos(a) * d, 0, Math.sin(a) * d, .5 * (1 - (a0 - a) / .4)]; } const u = R() * 2 - 1, b = R() * TAU, q = Math.sqrt(1 - u * u) * size; return [Math.cos(a0) * d + Math.cos(b) * q, u * size, Math.sin(a0) * d + Math.sin(b) * q, 1];
+      };
+    },
+    helix: () => () => { // two strands with rungs: one thing growing out of the last
+      const h = R() * 2 - 1, k = R(), a = h * 5.2; if (k < .3) { const y = Math.round(h * 11) / 11, b = y * 5.2, t = R() * 2 - 1; return [Math.cos(b) * .42 * t, y * .96, Math.sin(b) * .42 * t, .4]; }
+      const side = k < .65 ? 0 : Math.PI, b = R() * TAU, w = .045; return [Math.cos(a + side) * (.42 + Math.cos(b) * w), h * .96 + Math.sin(b) * w, Math.sin(a + side) * (.42 + Math.cos(b) * w), .9];
+    },
+    chain: () => () => { // three links, each a quarter turn from the last
+      const n = R() * 3 | 0, L = .3, w = .2, u = R() * (4 * L + TAU * w), b = R() * TAU, tube = .062; let x, y, nx, ny;
+      if (u < 4 * L) { const s = u < 2 * L ? 1 : -1; x = s * w; y = (u % (2 * L)) - L; nx = s; ny = 0; } else { const a = (u - 4 * L) / w, up = a < Math.PI ? 1 : -1; nx = Math.cos(a); ny = Math.sin(a); x = nx * w; y = ny * w + up * L; }
+      const px = x + nx * Math.cos(b) * tube, py = y + ny * Math.cos(b) * tube, pz = Math.sin(b) * tube, m = Math.floor(R() * 7); const l = m < 5 ? .85 : .4, q = (n - 1) * .72; return n === 1 ? [pz, py * .9 + q, px, l] : [px, py * .9 + q, pz, l];
+    },
+    ask: () => { // a solid question mark
+      const x = paper(300, 400); x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.font = '900 420px Archivo, Arial, sans-serif'; x.fillText("?", 150, 345); const d = x.getImageData(0, 0, 300, 400).data, on = (a, b) => a >= 0 && b >= 0 && a < 300 && b < 400 && d[((b | 0) * 300 + (a | 0)) * 4 + 3] > 127, pick = sampler(x, 300, 400, () => 1);
+      return () => { for (let k = 0; ; k++) { const [u, w] = pick(), a = u * 300, b = w * 400, rim = !on(a - 5, b) || !on(a + 5, b) || !on(a, b - 5) || !on(a, b + 5); if (!rim && R() < .72 && k < 40) continue; const z = rim ? (R() - .5) * .34 : (R() < .5 ? -.17 : .17); return [(u - .5) * 1.5, (.5 - w) * 2, z, rim ? .85 : .3]; } };
+    },
     gem: () => { const n = 8, t = [], ring = (r, y, o = 0) => Array.from({ length: n }, (_, i) => [Math.cos((i + o) / n * TAU) * r, y, Math.sin((i + o) / n * TAU) * r]), a = ring(.52, .55), b = ring(.95, .2, .5), low = [0, -.9, 0], top = [0, .55, 0]; for (let i = 0; i < n; i++) { const j = (i + 1) % n; t.push([top, a[i], a[j]], [a[i], a[j], b[i]], [a[j], b[i], b[j]], [b[i], b[j], low]); } return tris(t); },
     plane: () => { const nose = [.86, 0, 0], keel = [-.53, -.36, 0], tail = [-.62, .05, 0]; return tris([1, -1].flatMap((s) => [[nose, [-.74, .14, .8 * s], [-.62, .05, .14 * s]], [nose, [-.62, .05, .14 * s], keel], [nose, tail, keel]])); },
   };
@@ -235,22 +345,23 @@
   /* ================================================================= layout
      Where everything is on the page, measured once and again on resize. */
   const tex = { noise: G.noiseTexture(gl), fighter: G.texture(gl), soft: G.texture(gl) };
-  let W = 1, H = 1, asp = 1, stops = [], regions = [], quiets = [], quality = 1, count = MAX, targets = null, bw = 1, bh = 1, pickArt = null, loaded = false, lettersIn = false, built = {}, foot = 9, dirty = false;
+  let W = 1, H = 1, asp = 1, stops = [], regions = [], quiets = [], hub = null, quality = 1, count = MAX, targets = null, bw = 1, bh = 1, pickArt = null, loaded = false, lettersIn = false, built = {}, foot = 9, dirty = false;
   const target = (w, h) => fluid.target(Math.max(2, Math.round(w)), Math.max(2, Math.round(h))), drop = (t) => { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); };
   function sizeTargets() {
-    const d = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.35) * quality; bw = Math.round(W * d); bh = Math.round(H * d); canvas.width = bw; canvas.height = bh; count = Math.round(MAX * Math.min(1, quality * quality * 1.05));
+    const d = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.35) * Math.max(.8, quality); bw = Math.round(W * d); bh = Math.round(H * d); canvas.width = bw; canvas.height = bh; count = Math.round(MAX * Math.min(1, quality * quality * 1.05));
     if (targets) [targets.hdr, targets.back, ...targets.mips].forEach(drop); const half = quality > .6 ? 2 : 2.8;
     targets = { hdr: target(bw, bh), back: target(bw / half, bh / half), mips: Array.from({ length: small ? 4 : 5 }, (_, i) => target(bw / 2 ** (i + 1), bh / 2 ** (i + 1))) };
   }
   function measure() {
-    const sy = scrollY, vis = (el) => el.offsetWidth > 0, spot = (el) => { const r = el.getBoundingClientRect(); return { el, x: r.left, y: r.top + sy, w: r.width, h: r.height, home: home.contains(el) }; };
-    stops = $$("[data-shape]").filter(vis).map((el) => ({ ...spot(el), shape: el.dataset.shape })); quiets = $$("[data-quiet]").filter(vis).map(spot); regions = $$("[data-tone]").filter(vis).map((el) => { const s = spot(el); return { top: s.y, bottom: s.y + s.h, tone: el.dataset.tone === "white" ? 1 : 0 }; });
-    const name = $(".hero-name").getBoundingClientRect(), art = stops.find((s) => s.shape === "hero"); foot = art && name.right > art.x + art.w * .5 ? (name.top + sy - art.y) / art.h : 9;
+    const sy = scrollY, vis = (el) => el.offsetWidth > 0, spot = (el) => { const r = el.getBoundingClientRect(); return { el, x: r.left, y: r.top + sy, w: r.width, h: r.height, home: !!home?.contains(el) }; };
+    stops = $$("[data-shape]").filter(vis).map((el) => ({ ...spot(el), shape: el.dataset.shape, front: el.dataset.shape === "hero" || "front" in el.dataset })); const mid = $$("[data-core]").find(vis); hub = mid ? spot(mid) : null; quiets = $$("[data-quiet]").filter(vis).map(spot); regions = $$("[data-tone]").filter(vis).map((el) => { const s = spot(el); return { top: s.y, bottom: s.y + s.h, tone: el.dataset.tone === "white" ? 1 : 0 }; });
+    const art = stops.find((s) => s.shape === "hero"), name = art && $(".hero-name").getBoundingClientRect(); foot = art && name.right > art.x + art.w * .5 ? (name.top + sy - art.y) / art.h : 9;
     // an object is whole while its middle is between 70 % and 24 % of the window; in between, the light travels
     stops.forEach((s, i) => {
-      const c = s.y + s.h / 2; s.in = i ? c - H * .7 : -1e9; s.out = s.shape === "hero" ? Math.max(H * .16, c - H * .3) : c - H * .24;
+      const c = s.y + s.h / 2; s.in = i ? c - H * .7 : -1e9; s.hole = !i && (s.shape === "hero" || "hole" in s.el.dataset); s.out = s.hole ? Math.max(H * .16, c - H * .3) : c - H * .24;
       if (i) { s.from = Math.max(stops[i - 1].out, s.in - H * .85); if (s.in - s.from < H * .3) { const m = (s.in + s.from) / 2; s.from = m - H * .15; s.in = m + H * .15; } }
     });
+    want();
   }
   const journey = (y, wide = 0) => stops.reduce((n, s, i) => (i ? n + smooth(s.from - wide, s.in + wide, y) : 0), 0);
   function words() { // shapes that copy text already on the page
@@ -260,47 +371,71 @@
       build("hero", () => { const name = $(".hero-name"), n = letters(name), r = name.getBoundingClientRect(), b = s.el.getBoundingClientRect(), dx = r.left - b.left - b.width / 2, dy = r.top - b.top - h; return (i) => { if (i % 10 < 7) { const [u, w, l] = pickArt(); return [(u - .5) * b.width / h, (.5 - w) * 2, relief(u, w), .1 + l * .65]; } const [x, y] = n(); return [(x + dx) / h, -(y + dy) / h, (R() - .5) * .1, .75]; }; });
     }
   }
+  const asked = new Set(); let fighterReady = false;
+  function want() { if (fighterReady) for (const s of stops) if (MAKE[s.shape] && !asked.has(s.shape)) { asked.add(s.shape); build(s.shape, MAKE[s.shape]); } }
   function layout() { W = innerWidth; H = canvas.clientHeight || innerHeight; asp = W / H; sizeTargets(); fluid.resize(W, H); measure(); if (lettersIn) words(); }
 
-  const upload = (t, src) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }, img = new Image(); img.src = "assets/brand/fighter-cut.webp";
+  const upload = (t, src) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }, img = new Image(); img.src = new URL("brand/fighter-cut.webp", here);
   const fonts = Promise.race([Promise.all(['400 100px "Protest Revolution"', "900 100px Archivo"].map((f) => document.fonts?.load(f, "SKYVAINT 0123456789"))), new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
   Promise.all([img.decode(), compiled]).then(() => { // the hole and the fighter show at once; particles join as soon as their shapes are worked out
     upload(tex.fighter, img); const s = paper(256, 320), x = paper(256, 320), a = paper(374, 467); s.drawImage(img, 0, 0, 256, 320); s.globalCompositeOperation = "source-in"; s.fillStyle = "#fff"; s.fillRect(0, 0, 256, 320); x.fillStyle = "#000"; x.fillRect(0, 0, 256, 320); x.filter = "blur(9px)"; x.drawImage(s.canvas, 0, 0); upload(tex.soft, x.canvas);
     a.drawImage(img, 0, 0, 374, 467); pickArt = sampler(a, 374, 467, (l) => .22 + l); loaded = true; layout();
-    fonts.then(() => { lettersIn = true; measure(); words(); build("fighter", () => () => { const [u, w, l] = pickArt(); return [(u - .5) * 1.6, (.5 - w) * 2, relief(u, w), .1 + l * .65]; }); for (const k in MAKE) build(k, MAKE[k]); });
+    second(); fonts.then(() => { lettersIn = true; measure(); words(); fighterReady = true; build("fighter", () => () => { const [u, w, l] = pickArt(); return [(u - .5) * 1.6, (.5 - w) * 2, relief(u, w), .1 + l * .65]; }); want(); });
   }).catch((err) => giveUp(err.message));
+  let gokuIn = false; // only the page that shows him loads him
+  async function second() {
+    if (!$('[data-shape="goku"]')) return; const [art, fx] = ["goku-black", "goku-black-fx"].map((n) => { const i = new Image(); i.src = new URL(`brand/${n}.webp`, here); return i; });
+    try { await Promise.all([art.decode(), fx.decode()]); } catch { return; }
+    for (const [name, src] of [["goku", art], ["bolts", fx]]) { tex[name] = G.texture(gl); upload(tex[name], src); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
+    const x = paper(374, 550); x.drawImage(art, 0, 0, 374, 550); const pick = sampler(x, 374, 550, (l) => .22 + l); gokuIn = true; build("goku", () => () => { const [u, w, l] = pick(); return [(u - .5) * 2 * GOKU, (.5 - w) * 2, deep(u, w), .1 + l * .65]; });
+  }
 
   /* ========================================================== particle data */
   const rnd = new Float32Array(MAX * 4); for (let i = 0; i < rnd.length; i++) rnd[i] = R(); const rndB = buffer(rnd), start = new Float32Array(MAX * 4), push = new Float32Array(MAX * 3); let born = 0, dotsBorn = 0;
   for (let i = 0; i < MAX; i++) { const a = R() * TAU, r = .02 + R() * .1, j = i * 4, q = i * 3; start[j] = .7 + Math.cos(a) * r; start[j + 1] = .1 + Math.sin(a) * r; start[j + 2] = (R() - .5) * .1; push[q] = -Math.sin(a) * 7 + (R() - .5) * 9; push[q + 1] = Math.cos(a) * 3 + (R() - .5) * 9; push[q + 2] = (R() - .5) * 9; }
   const pos = [buffer(start, gl.DYNAMIC_COPY), buffer(start, gl.DYNAMIC_COPY)], vel = [buffer(push, gl.DYNAMIC_COPY), buffer(push, gl.DYNAMIC_COPY)], vao = gl.createVertexArray(), tf = gl.createTransformFeedback(); let cur = 0;
+  // the net: one thin strip per piece of thread
+  const net = gl.createVertexArray(), pieces = []; { const r = (j) => j / NET_ROWS * 2 - 1, half = NET_COLS / 2; for (let c = -half; c <= half; c++) for (let j = 0; j <= NET_ROWS; j++) { if (c < half) pieces.push(c, r(j), c + 1, r(j)); if (j < NET_ROWS) pieces.push(c, r(j), c, r(j + 1)); } }
+  const netData = buffer(new Float32Array(pieces)), corners = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); let netReady = false, swing = 0;
+  function drawNet() {
+    gl.bindVertexArray(net); if (!netReady) { netReady = true; const b = gl.getAttribLocation(P.net.p, "b"); gl.bindBuffer(gl.ARRAY_BUFFER, corners); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, netData); gl.enableVertexAttribArray(b); gl.vertexAttribPointer(b, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(b, 1); }
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, pieces.length / 4); gl.bindVertexArray(null);
+  }
   const attr = (i, b, n, type = gl.FLOAT, norm = false) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, type, norm, 0, 0); };
   /* the same brightness whatever size an object has on this screen; small ones also get finer particles */
-  const GAIN = { hero: 1.45, fighter: 1.45, ball: 3.3, avatar: 4.5, knot: 3.3, panels: 4.5, city: 3.7, gem: 4, plane: 4.4, name: 4.5 };
-  const fine = (s) => (/^(hero|fighter|n\d|name)$/.test(s.shape) ? clamp(s.h / H * 2.4, .55, 1) : clamp(s.h / H / .43, .55, 1)), gain = (s) => clamp((GAIN[s.shape] || 3.2) * s.w * s.h / (H * H), .06, 2.6) / fine(s) ** 2;
-  const FLAT = /^(hero|fighter|n\d|name)$/, NUM = /^n\d$/;
+  const TINT = { saturn: .62, helix: .5, chain: .5, ask: .5 }, GAIN = { saturn: 3.4, helix: 4, chain: 4, ask: 4, hero: 1.45, fighter: 1.45, goku: 1.6, ball: 3.3, avatar: 4.5, knot: 3.3, panels: 4.5, city: 3.7, gem: 4, plane: 4.4, name: 4.5 };
+  const fine = (s) => (FLAT.test(s.shape) ? clamp(s.h / H * 2.4, .55, 1) : clamp(s.h / H / .43, .55, 1)), gain = (s) => clamp((GAIN[s.shape] || 3.2) * s.w * s.h / (H * H), .06, 2.6) / fine(s) ** 2;
+  const FLAT = /^(hero|fighter|goku|n\d|name)$/, NUM = /^n\d$/;
   function matrix(s, y) { // lay the object over its element; solid objects also turn
     const S = s.h / H, px = (s.x + s.w / 2 - W / 2) / (H / 2), py = 1 - (s.y - y + s.h / 2) / (H / 2); if (FLAT.test(s.shape)) { const o = NUM.test(s.shape) ? clamp(s.h / H * .16, .012, .046) : 0; return [S, 0, 0, 0, 0, S, 0, 0, 0, 0, S, 0, px + o * (.35 - m.x * 1.1), py - o * (.8 + m.y * .5), 0, 1]; }
-    const a = (s.shape === "panels" ? .3 + Math.sin(T * .55) * .5 : s.shape === "plane" ? -.55 + Math.sin(T * .5) * .4 : T * .32) + m.x * .4, b = (s.shape === "plane" ? .5 : .24) + m.y * .22, cy = Math.cos(a), sy = Math.sin(a), cx = Math.cos(b), sx = Math.sin(b); return [cy * S, sx * sy * S, -cx * sy * S, 0, 0, cx * S, sx * S, 0, sy * S, -sx * cy * S, cx * cy * S, 0, px, py + Math.sin(T * .6) * .015, 0, 1];
+    if (s.shape === "saturn") { // tilted, and leaning a little to one side
+      const a = api.spin.a, b = .36 + m.y * .08 + api.spin.b, cy = Math.cos(a), sy = Math.sin(a), cx = Math.cos(b), sx = Math.sin(b), c = Math.cos(-.17), n = Math.sin(-.17), M = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+      const o = [0, 3, 6].map((k) => [(M[k] * c - M[k + 1] * n) * S, (M[k] * n + M[k + 1] * c) * S, M[k + 2] * S]); return [...o[0], 0, ...o[1], 0, ...o[2], 0, px, py, 0, 1];
+    }
+    const a = api.spin.a + (s.shape === "panels" ? .3 + Math.sin(T * .55) * .5 : s.shape === "plane" ? -.55 + Math.sin(T * .5) * .4 : s.shape === "ask" || s.shape === "chain" ? Math.sin(T * .5) * .7 : T * .32) + m.x * .4, b = (s.shape === "plane" ? .5 : .24) + m.y * .22 + api.spin.b, cy = Math.cos(a), sy = Math.sin(a), cx = Math.cos(b), sx = Math.sin(b); return [cy * S, sx * sy * S, -cx * sy * S, 0, 0, cx * S, sx * S, 0, sy * S, -sx * cy * S, cx * cy * S, 0, px, py + Math.sin(T * .6) * .015, 0, 1];
   }
 
   /* ================================================================= acting */
-  const m = { x: 0, y: 0, tx: 0, ty: 0 }; let T = 0, last = 0, slow = 0, holding = null, power = 0, rushV = 0, shown = 0, stillFor = 0, hitAt = [0, 0], hitAge = 9, hitP = 0, beam = [0, 0, 1, 1], beamAge = 1, kick = [0, 0], pt = null, lastY = scrollY, flip = 0, popped = false, fr = [0, 0, 1, 1], ca = api.colours[0], cb = api.colours[1];
+  const m = { x: 0, y: 0, tx: 0, ty: 0 }; let T = 0, last = 0, slow = 0, calm = 0, patience = 3, raised = -1e9, holding = null, grip = [0, 0], power = 0, rushV = 0, shown = 0, stillFor = 0, hitAt = [0, 0], hitAge = 9, hitP = 0, beam = [0, 0, 1, 1], beamAge = 1, kick = [0, 0], pt = null, lastY = scrollY, flip = 0, popped = false, fr = [0, 0, 1, 1], ca = api.colours[0], cb = api.colours[1];
   const ink = (n, p) => (n % 2 ? [0, 0, p] : [0, p, 0]);
   api.rush = (v) => { rushV = Math.max(rushV, v); };
   api.hit = (x, y, p = 1) => { if (FX.motionOff()) return; hitAt = [x, y]; hitAge = 0; hitP = p; fluid.burst(x / W, y / H, .5 + p * .4, ink(flip++, .7), small ? 5 : 8); };
   api.kick = () => { kick = [1, 1]; api.hit(fr[0] + fr[2] * .5, fr[1] + fr[3] * .4, .5); };
   api.refresh = () => { dirty = true; };
+  /* where a point of an object is on screen right now, and how near (1 = nearest, 0 = furthest away) */
+  api.at = (shape, [x, y, z]) => { const s = stops.find((q) => q.shape === shape); if (!s) return null; const M = matrix(s, scrollY), p = [0, 1, 2].map((i) => M[i] * x + M[i + 4] * y + M[i + 8] * z + M[i + 12]), per = 3 / (3 - p[2]), far = Math.hypot(x, y, z) * s.h / H || 1; return { x: (p[0] * per * H + W) / 2, y: (1 - p[1] * per) * H / 2, near: clamp(p[2] / far * .5 + .5) }; };
   function shoot(x, y) {
+    if (!artOn || !armed) { api.hit(x, y, 1.1); return; }
     const guns = [[.187, .125], [.89, .425]].map(([u, w]) => [fr[0] + fr[2] * u, fr[1] + fr[3] * w]), i = Math.hypot(x - guns[0][0], y - guns[0][1]) < Math.hypot(x - guns[1][0], y - guns[1][1]) ? 0 : 1;
     beam = [...guns[i], x, y]; beamAge = 0; kick[i] = 1; setTimeout(() => api.hit(x, y, 1), 90);
   }
-  const area = $(".hero-hit");
-  area.addEventListener("pointerdown", (e) => { if (e.pointerType !== "touch" && e.button === 0) holding = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-  addEventListener("pointerup", (e) => { if (!holding) return; const p = power; holding = null; if (FX.motionOff()) return; if (p > .3) { api.hit(e.clientX, e.clientY, 1.4 + p * 1.8); rushV = .5 * p; } else shoot(e.clientX, e.clientY); });
-  addEventListener("pointercancel", () => { holding = null; });
-  area.addEventListener("click", (e) => { if (e.pointerType === "touch" && !FX.motionOff()) shoot(e.clientX, e.clientY); });
+  let artOn = false, armed = false, drag = null; const spin = api.spin, inArea = (e) => e.target.closest?.(".hero-hit, .for-art, [data-grab]") && !e.target.closest("a, button, input");
+  addEventListener("pointerdown", (e) => { if (!inArea(e) || e.button !== 0) return; if (e.target.closest("[data-grab]")) drag = { x: e.clientX, y: e.clientY, moved: false }; if (e.pointerType !== "touch") holding = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  addEventListener("pointerup", (e) => { const turned = drag?.moved; drag = null; root.classList.remove("is-turning"); if (turned) { holding = null; return; } if (!holding) return; const p = power; holding = null; if (FX.motionOff()) return; if (p > .3) { api.hit(e.clientX, e.clientY, 1.4 + p * 1.8); rushV = .5 * p; } else shoot(e.clientX, e.clientY); });
+  addEventListener("pointercancel", () => { holding = drag = null; root.classList.remove("is-turning"); });
+  addEventListener("click", (e) => { if (e.pointerType === "touch" && inArea(e) && !FX.motionOff()) shoot(e.clientX, e.clientY); });
   addEventListener("pointermove", (e) => {
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (drag.moved || Math.hypot(dx, dy) > 7) { if (!drag.moved) root.classList.add("is-turning"); drag.moved = true; holding = null; spin.to = null; spin.va = dx * .0062 * 60; spin.vb = e.pointerType === "touch" ? 0 : dy * .0036 * 60; spin.a += dx * .0062; spin.b = clamp(spin.b + (e.pointerType === "touch" ? 0 : dy * .0036), -.75, .95); drag.x = e.clientX; drag.y = e.clientY; } }
     if (e.pointerType === "touch") return; m.tx = e.clientX / W * 2 - 1; m.ty = e.clientY / H * 2 - 1; if (holding) { holding.x = e.clientX; holding.y = e.clientY; }
     const n = performance.now(); if (pt && n - pt[2] > 8 && n - pt[2] < 90) { const dt = (n - pt[2]) / 1000, vx = clamp((e.clientX - pt[0]) / W / dt, -3, 3), vy = clamp((e.clientY - pt[1]) / H / dt, -3, 3), s = Math.hypot(vx, vy); if (s > .07) fluid.splat(e.clientX / W, e.clientY / H, vx * 1.3, vy * 1.3, ink(Math.floor(n / 900), Math.min(.2, s * .1)), .0006); }
     if (!pt || n - pt[2] > 8) pt = [e.clientX, e.clientY, n];
@@ -316,18 +451,26 @@
     requestAnimationFrame(frame); if (document.hidden || !loaded || FX.motionOff()) { last = 0; return; }
     if (dirty) { dirty = false; measure(); if (lettersIn) words(); } if (!born) born = scrollY > H * .4 ? -1e5 : now;
     const gap = last ? now - last : 16, dt = Math.min(.033, gap / 1000); last = now; T += dt; const y = scrollY, dy = y - lastY; lastY = y;
-    if (gap < 400 && now > 3500) { slow = gap > 25 ? slow + 1 : Math.max(0, slow - .3); if (slow > 16 && quality > .34) { quality *= .78; slow = 0; sizeTargets(); } } // under 40 fps: lighten the load
-    m.x += (m.tx - m.x) * .06; m.y += (m.ty - m.y) * .06; rushV = Math.max(rushV * Math.exp(-dt * 4), Math.min(.35, Math.abs(dy) / H * 1.4)); hitAge += dt; beamAge = Math.min(1, beamAge + dt * 2.6); kick = kick.map((v) => v * Math.exp(-dt * 7)); power += ((holding && now - holding.t > 180 ? 1 : 0) - power) * (holding ? dt * 1.5 : dt * 5);
+    if (gap < 400 && now > 3500 && !window.Mesh?.busy) { // under 40 fps: lighten the load. Smooth again for a while: back up, and slower to try after a failed try
+      slow = gap > 25 ? slow + 1 : Math.max(0, slow - .3); calm = gap < 20 ? calm + dt : Math.max(0, calm - dt * 3);
+      if (slow > 16 && quality > .34) { if (now - raised < 8000) patience = Math.min(60, patience * 2); quality *= .78; slow = calm = 0; sizeTargets(); } else if (quality < 1 && calm > patience) { quality = Math.min(1, quality / .78); slow = calm = 0; raised = now; sizeTargets(); }
+    }
+    m.x += (m.tx - m.x) * .06; m.y += (m.ty - m.y) * .06; rushV = Math.max(rushV * Math.exp(-dt * 4), Math.min(.35, Math.abs(dy) / H * 1.4)); swing += (clamp(dy / H * 26, -1.6, 1.6) - swing) * (1 - Math.exp(-dt * 3)); hitAge += dt; beamAge = Math.min(1, beamAge + dt * 2.6); kick = kick.map((v) => v * Math.exp(-dt * (armed ? 7 : 2.4))); power += ((holding && now - holding.t > 180 ? 1 : 0) - power) * (holding ? dt * 1.5 : dt * 5);
+
+    if (!drag?.moved) { // it coasts after you let go, or comes round to where a page wants it
+      if (spin.to != null) { spin.a += (spin.to - spin.a) * (1 - Math.exp(-dt * 5)); spin.va = 0; } else { spin.a += (spin.va + spin.drift) * dt; spin.va *= Math.exp(-dt * 1.5); }
+      spin.b += spin.vb * dt; spin.vb *= Math.exp(-dt * 5); spin.b += -spin.b * (1 - Math.exp(-dt * .9));
+    }
 
     // light travels with the scroll, and settles on the nearest object as soon as the page rests
-    stillFor = Math.abs(dy) > .4 ? 0 : stillFor + dt; const rest = stillFor > .16, goal = rest ? Math.round(journey(y)) : journey(y); if (Math.abs(goal - shown) > 1.4) shown = goal - Math.sign(goal - shown) * .5; shown += (goal - shown) * (1 - Math.exp(-dt * (rest ? 5 : 13)));
-    const i = clamp(shown, 0, stops.length - 1), n = Math.min(stops.length - 2, i | 0), k = i - n, S0 = stops[n], S1 = stops[n + 1], next = jobs.findIndex((j) => (j.name === S0.shape || j.name === S1.shape) && !shapes[j.name]); if (next > 0) jobs.unshift(...jobs.splice(next, 1)); work(next < 0 ? 2.5 : 7); mixColours(Math.min(stops.length - 1, journey(y, H * .2)));
-    const life = (now - born) / 1000, form = smooth(.3, 1.4, life), isArt = (s) => s.shape === "hero" || s.shape === "fighter", near = isArt(S0) && (k < .5 || !isArt(S1)) ? S0 : S1, away = Math.abs(i - stops.indexOf(near)), gone = isArt(near) ? Math.max(smooth(0, .42, away), 1 - form, power * .5) : 1, inHero = near.shape === "hero", solid = isArt(near) ? 1 - gone : 0;
-    if (isArt(near)) fr = [near.x, near.y - y, near.w, near.h]; const artOn = solid > .01 && fr[1] < H && fr[1] + fr[3] > 0;
+    stillFor = Math.abs(dy) > .4 ? 0 : stillFor + dt; const held = api.steer, rest = stillFor > .16, goal = held ?? (rest ? Math.round(journey(y)) : journey(y)); if (Math.abs(goal - shown) > 1.4) shown = goal - Math.sign(goal - shown) * .5; shown += held == null ? (goal - shown) * (1 - Math.exp(-dt * (rest ? 5 : 13))) : clamp((goal - shown) * 4.2, -1.15, 1.15) * dt;
+    const i = clamp(shown, 0, stops.length - 1), n = Math.min(stops.length - 2, i | 0), k = i - n, S0 = stops[n], S1 = stops[n + 1], next = jobs.findIndex((j) => (j.name === S0.shape || j.name === S1.shape) && !shapes[j.name]); if (next > 0) jobs.unshift(...jobs.splice(next, 1)); work(next < 0 ? 2.5 : 7); mixColours(Math.min(stops.length - 1, held == null ? journey(y, H * .2) : i));
+    const life = (now - born) / 1000, form = smooth(.3, 1.4, life), isArt = (s) => s.shape === "hero" || s.shape === "fighter" || (s.shape === "goku" && gokuIn), near = isArt(S0) && (k < .5 || !isArt(S1)) ? S0 : S1, away = Math.abs(i - stops.indexOf(near)), duo = !!hub, gone = isArt(near) ? Math.max(smooth(0, .42, away), 1 - form, power * .3) : 1, inHero = near.shape === "hero", solid = isArt(near) ? 1 - gone : 0;
+    if (isArt(near)) fr = [near.x, near.y - y, near.w, near.h]; artOn = solid > .01 && fr[1] < H * 1.1 && fr[1] + fr[3] > 0; armed = near.shape !== "goku";
 
     // the hole: grows in, swallows everything, collapses, and the light pours down onto the first number
-    const hs = stops[0].shape === "hero" ? stops[0] : null, core = hs ? ndc(hs.x + hs.w * .52, hs.y - y + hs.h * .37) : [0, 0], fall = smooth(0, .56, i), shut = smooth(.6, .74, i), bhPow = hs && i < .8 && y < H * 1.6 ? smooth(0, 1.1, life) * (1 - shut) : 0, bhSize = (hs ? hs.h / H : 1) * .165 * (.25 + .75 * smooth(0, 1.2, life)) * (1 + fall * .9) * (1 - shut * .97);
-    if (i > .64 && i < 1 && !popped) { popped = true; hitAt = [S1.x + S1.w / 2, S1.y - y + S1.h / 2]; hitAge = 0; hitP = .9; } if (i < .4) popped = false;
+    const hs = stops[0].hole ? stops[0] : null, drawn = !!hs && isArt(hs), full = 1 - Math.abs(i - .5) * 2, core = hub ? ndc(hub.x + hub.w / 2, hub.y - y + hub.h / 2) : hs ? ndc(hs.x + hs.w * (drawn ? .52 : .5), hs.y - y + hs.h * (drawn ? .37 : .5)) : [0, 0], fall = smooth(0, .56, i), shut = smooth(.6, .74, i), bhPow = hub ? smooth(0, 1.4, life) * (.5 + .5 * full) : hs && i < .8 && y < H * 1.6 ? smooth(0, 1.1, life) * (hs.front ? 1 : smooth(.03, .3, i)) * (1 - shut) : 0, bhSize = hub ? hub.h / H * (.75 + .45 * full) * smooth(0, 1.4, life) : (hs ? hs.h / H : 1) * .165 * (.25 + .75 * smooth(0, 1.2, life)) * (1 + fall * .9) * (1 - shut * .97);
+    if (i > .64 && i < 1 && !popped) { popped = true; hitAt = [S1.x + S1.w / 2, S1.y - y + S1.h / 2]; hitAge = 0; hitP = hub ? .55 : .9; } if (i < .4 && popped) { popped = false; if (hub) { hitAt = [S0.x + S0.w / 2, S0.y - y + S0.h / 2]; hitAge = 0; hitP = .55; } }
 
     if (quality > .45) { if (Math.abs(dy) > 26) fluid.splat(R(), dy > 0 ? .98 : .02, 0, -Math.sign(dy) * 1.4, ink(flip++, .12), .002); if (holding && power > .1) { const h = holding; fluid.splat(h.x / W + Math.cos(T * 9) * .04, h.y / H + Math.sin(T * 9) * .06, -Math.sin(T * 9) * power, Math.cos(T * 9) * power, ink(1, .12 * power), .0012); } fluid.step(dt, { shift: -dy / H * .6, keep: .975, drag: .985, curl: 16 }); }
 
@@ -338,20 +481,28 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, tf); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, pos[1 - cur]); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, vel[1 - cur]); gl.enable(gl.RASTERIZER_DISCARD); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, count); gl.endTransformFeedback(); gl.disable(gl.RASTERIZER_DISCARD); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 1, null); gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK, null); cur = 1 - cur; gl.bindVertexArray(null); }
 
     // light, particles, fighter
-    gl.disable(gl.BLEND); to(targets.back); u = use(P.back); G.bind(gl, 0, fluid.dye.a.tex, u.dye); gl.uniform4f(u.bh, ...core, Math.max(.002, bhSize), bhPow); gl.uniform1f(u.edge, .75 * smooth(.7, 1.1, i)); gl.uniform1f(u.steps, quality > .6 ? 72 : 46); draw();
+    gl.disable(gl.BLEND); to(targets.back); u = use(P.back); G.bind(gl, 0, fluid.dye.a.tex, u.dye); gl.uniform4f(u.bh, ...core, Math.max(.002, bhSize), bhPow); gl.uniform1f(u.edge, .75 * (hs?.front ? smooth(.7, 1.1, i) : 1 - bhPow * .7)); gl.uniform1f(u.steps, quality > .6 ? 72 : 46); draw();
     to(targets.hdr); u = use(P.copy); G.bind(gl, 0, targets.back.tex, u.src); draw();
-    const settled = Math.max(NUM.test(S0.shape) ? 1 - smooth(.06, .4, k) : 0, NUM.test(S1.shape) ? smooth(.6, .94, k) : 0), dens = (1 - solid * .82) * (1 - settled * .55) * (small ? 1.5 : 1) * .66 * mix(gain(S0), gain(S1), k) * Math.sqrt(MAX / Math.max(1, count)) * smooth(0, .3, (now - dotsBorn) / 1000);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); if (b0) { u = use(P.dot); gl.bindVertexArray(vao); attr(0, pos[cur], 4); attr(1, vel[cur], 3); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3); attr(4, rndB, 4); gl.uniform1f(u.px, bh / 2); gl.uniform1f(u.size, (small ? 1.5 : 1) * mix(fine(S0), fine(S1), k)); gl.uniform1f(u.dens, dens); gl.uniform1f(u.tint, Math.max(settled, smooth(0, .2, k) * (1 - smooth(.8, 1, k)))); gl.drawArrays(gl.POINTS, 0, count); gl.bindVertexArray(null); }
-    if (artOn) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); u = use(P.art); G.bind(gl, 0, tex.fighter, u.fighter); G.bind(gl, 1, tex.soft, u.soft); G.bind(gl, 2, targets.back.tex, u.back); gl.uniform2f(u.mouse, m.x, m.y); gl.uniform4fv(u.fr, fr); gl.uniform4f(u.hit, ...hitAt, hitAge < 1 && hitP > .6 ? hitAge : 1, Math.min(1.4, hitP)); gl.uniform1f(u.gone, gone); gl.uniform1f(u.power, power); gl.uniform1f(u.front, inHero ? 1 : 0); gl.uniform1f(u.foot, inHero ? foot : 9); gl.uniform2fv(u.kick, kick); draw(); gl.blendFunc(gl.ONE, gl.ONE); }
+    const settled = Math.max(NUM.test(S0.shape) ? 1 - smooth(.06, .4, k) : 0, NUM.test(S1.shape) ? smooth(.6, .94, k) : 0), dens = (1 - (duo ? 1 - full * .5 : solid) * .82) * (1 - settled * .55) * (small ? 1.5 : 1) * .66 * mix(gain(S0), gain(S1), k) * Math.sqrt(MAX / Math.max(1, count)) * smooth(0, .3, (now - dotsBorn) / 1000);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); if (b0) { u = use(P.dot); gl.bindVertexArray(vao); attr(0, pos[cur], 4); attr(1, vel[cur], 3); gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3); attr(4, rndB, 4); gl.uniform1f(u.px, bh / 2); gl.uniform1f(u.size, (small ? 1.5 : 1) * mix(fine(S0), fine(S1), k)); gl.uniform1f(u.dens, dens); gl.uniform1f(u.tint, Math.max(mix(TINT[S0.shape] || 0, TINT[S1.shape] || 0, k), settled, smooth(0, .2, k) * (1 - smooth(.8, 1, k)))); gl.drawArrays(gl.POINTS, 0, count); gl.bindVertexArray(null); }
+    if (holding) grip = [holding.x, holding.y]; const drawArt = (s, box, gone, dim) => {
+      const him = s.shape === "goku"; gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); u = use(him ? P.goku : P.art);
+      if (him) { G.bind(gl, 0, tex.goku, u.art); G.bind(gl, 1, tex.bolts, u.fx); gl.uniform1f(u.surge, kick[0]); } else { G.bind(gl, 0, tex.fighter, u.fighter); G.bind(gl, 1, tex.soft, u.soft); G.bind(gl, 2, targets.back.tex, u.back); gl.uniform1f(u.front, s.front ? 1 : 0); gl.uniform2fv(u.kick, kick); }
+      gl.uniform2f(u.mouse, m.x, m.y); gl.uniform4fv(u.fr, box); gl.uniform4f(u.hit, ...hitAt, hitAge < 1 && hitP > .6 ? hitAge : 1, Math.min(1.4, hitP)); gl.uniform1f(u.gone, gone); gl.uniform1f(u.power, power); gl.uniform3f(u.grip, grip[0], grip[1], duo ? 0 : power); gl.uniform1f(u.dim, dim); gl.uniform1f(u.foot, s.shape === "hero" ? foot : +s.el.dataset.foot || 9); draw(); gl.blendFunc(gl.ONE, gl.ONE);
+    };
+    if (duo) stops.forEach((s, q) => { if (isArt(s)) drawArt(s, [s.x, s.y - y, s.w, s.h], 1 - form, .2 + .8 * smooth(.95, .35, Math.abs(i - q))); }); // the entrance: both of them, one in the light and one in the dark
+    else if (artOn) drawArt(near, fr, gone, 1);
     if (beamAge < 1) { u = use(P.beam); gl.uniform4fv(u.beam, beam); gl.uniform1f(u.age, beamAge); draw(); }
+    // which pages are on screen, and the neon where a black one meets a white one
+    const r = Math.max(0, regions.findIndex((g) => g.bottom > y - REACH)), size = small ? 74 : 104; for (let q = 0; q < 4; q++) { const g = regions[r + q]; regF.set(g ? [g.top - y, g.tone] : [1e5, regions.at(-1)?.tone || 0], q * 2); }
+    gl.enable(gl.SCISSOR_TEST); for (let q = 1; q < 4; q++) { const line = regF[q * 2]; if (line > H + REACH || line < -REACH || regF[q * 2 + 1] === regF[q * 2 - 1]) continue; const px = bh / H; gl.scissor(0, Math.max(0, Math.floor(bh - (line + REACH) * px)), bw, Math.ceil(REACH * 2 * px)); u = use(P.seam); gl.uniform1f(u.cell, size); gl.uniform1f(u.line, line); draw(); u = use(P.net); gl.uniform1f(u.cell, size); gl.uniform1f(u.line, line); gl.uniform1f(u.gap, Math.max(size * .27, W * 1.16 / NET_COLS)); gl.uniform1f(u.swing, swing); gl.uniform2f(u.ptr, (m.x * .5 + .5) * W, (m.y * .5 + .5) * H); drawNet(); } gl.disable(gl.SCISSOR_TEST);
     // bloom
     gl.disable(gl.BLEND); const M = targets.mips; let src = targets.hdr; M.forEach((t, q) => { to(t); u = use(P.down); G.bind(gl, 0, src.tex, u.src); gl.uniform2f(u.px, 1 / src.w, 1 / src.h); gl.uniform1f(u.cut, q ? 0 : .45); draw(); src = t; });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let q = M.length - 1; q > 0; q--) { to(M[q - 1]); u = use(P.up); G.bind(gl, 0, M[q].tex, u.src); gl.uniform2f(u.px, 1 / M[q].w, 1 / M[q].h); gl.uniform1f(u.amt, .8); draw(); }
 
-    // which pages are on screen, and which words to protect
-    const r = Math.max(0, regions.findIndex((g) => g.bottom > y - 90)); for (let q = 0; q < 4; q++) { const g = regions[r + q]; regF.set(g ? [g.top - y, g.tone] : [1e5, 0], q * 2); }
+    // which words to protect
     calmF.fill(0); let c = 0; const flash = 1 - .92 * Math.max(1 - beamAge, hitP > .6 ? clamp(1 - hitAge / .5) : 0); for (const s of quiets) { if (c > 11) break; const t = s.y - y; if (t > H + 80 || t + s.h < -80) continue; const w = s.home ? smooth(.2, 1, life) * flash : 1; if (w < .02) continue; boxF.set([s.x + s.w / 2, t + s.h / 2, s.w / 2 + 6, s.h / 2 + 6], c * 4); calmF[c++] = w; }
-    gl.disable(gl.BLEND); to(null); u = use(P.out); G.bind(gl, 0, targets.hdr.tex, u.src); G.bind(gl, 1, M[0].tex, u.glow); gl.uniform1f(u.rush, rushV); gl.uniform1f(u.cell, small ? 74 : 104); gl.uniform4f(u.hit, hitAt[0] / W, 1 - hitAt[1] / H, hitAge, Math.min(2, hitP)); gl.uniform2fv(u.reg, regF); gl.uniform4fv(u.box, boxF); gl.uniform1fv(u.calm, calmF); draw();
+    gl.disable(gl.BLEND); to(null); u = use(P.out); G.bind(gl, 0, targets.hdr.tex, u.src); G.bind(gl, 1, M[0].tex, u.glow); gl.uniform1f(u.rush, rushV); gl.uniform1f(u.cell, size); gl.uniform4f(u.hit, hitAt[0] / W, 1 - hitAt[1] / H, hitAge, Math.min(2, hitP)); gl.uniform2fv(u.reg, regF); gl.uniform4fv(u.box, boxF); gl.uniform1fv(u.calm, calmF); draw(); api.ready = true;
   }
   let rt; const again = () => { clearTimeout(rt); rt = setTimeout(() => { const w = innerWidth, h = canvas.clientHeight || innerHeight; if (Math.abs(w - W) > 1 || Math.abs(h - H) > 1) layout(); else measure(); }, 100); };
   addEventListener("resize", again); addEventListener("load", again); new ResizeObserver(again).observe($("main"));
