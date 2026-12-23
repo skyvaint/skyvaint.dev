@@ -14,7 +14,7 @@ import re
 import sys
 import urllib.request
 
-V = 20  # same number as in index.html
+V = 21  # same number as in index.html
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "dev", "_src")
 NAV = [("utility", "Utility"), ("updates", "Updates"), ("about", "About"), ("profiles", "Profiles"), ("links", "Links"), ("faq", "FAQ")]
@@ -24,6 +24,11 @@ VEIL = """<script>/* dark until ready when coming from the other place, otherwis
     try { var a = JSON.parse(sessionStorage.getItem("sky-arrive")), n = performance.getEntriesByType("navigation")[0]; sessionStorage.removeItem("sky-arrive");
     if (a && Date.now() - a.t < 15000) { d.classList.add("is-veiled"); d.dataset.act = a.act; open(); }
     } catch (e) {} })(document.documentElement, location);</script>"""
+GUESS = """<script>/* performance mode, first decision: what this visitor picked, or what this device showed last time, or else a guess. assets/fx.js takes it from here */
+  (function (page, n) { var s = "", memory = n.deviceMemory || 8, cores = n.hardwareConcurrency || 8; try { s = localStorage.getItem("sky:performance") || ""; } catch (e) {}
+    var slow = s.indexOf("slow:") === 0 && Date.now() < +s.slice(5), saver = n.connection && n.connection.saveData, weak = memory <= 2 || cores <= 2 || saver || (memory <= 4 && (cores <= 4 || /Android/.test(n.userAgent)));
+    if (s === "on" || slow || (s !== "off" && weak)) page.classList.add("perf", "static");
+  })(document.documentElement, navigator);</script>"""
 
 SHELL = """<!doctype html>
 <html lang="en">
@@ -34,6 +39,7 @@ SHELL = """<!doctype html>
   <title>{title}</title>
   <meta name="description" content="{desc}">
   <meta name="theme-color" content="#000000">
+  {guess}
   <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="skyvaint">
@@ -73,12 +79,18 @@ SHELL = """<!doctype html>
   </main>
 
   <footer class="footer" data-tone="black">
-    <p class="last" aria-hidden="true"><span data-shape="name">SKYVAINT</span></p>
+    <p class="last" aria-hidden="true"><span data-shape="name" data-text="SKYVAINT">SKYVAINT</span></p>
     <div class="shell footer-row" data-quiet>
       <span>© <span id="year">2026</span> skyvaint</span>
       <div class="footer-links"><span>With <a href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer">ace</a></span><a href="/">Portfolio</a><button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button></div>
     </div>
   </footer>
+
+  <!-- Performance mode: pictures instead of the live 3D scene. Turns itself on for slow devices (assets/fx.js) -->
+  <div class="perf-box">
+    <p class="perf-note" role="status"></p>
+    <button class="perf-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 18.5a9.5 9.5 0 1 1 15.6 0"/><path class="needle" d="M12 14.5V7.6"/></svg><span>Performance mode <b aria-hidden="true">off</b></span></button>
+  </div>
 
   <canvas id="mesh" aria-hidden="true"></canvas>
   <div class="cursor" aria-hidden="true"><i></i><b></b></div>
@@ -94,7 +106,7 @@ def page(name):
     path = "/dev/" if name == "hub" else f"/dev/{name}/"
     here = ' class="is-active" aria-current="page"'
     nav = "".join(f'<a href="/dev/{n}/"{here if n == name else ""}>{t}</a>' for n, t in NAV)
-    out = SHELL.format(name=name, title=html.escape(meta["title"]), desc=html.escape(meta["desc"]), word=html.escape(meta["word"]), path=path, v=V, nav=nav, veil=VEIL, body=body.rstrip(),
+    out = SHELL.format(name=name, title=html.escape(meta["title"]), desc=html.escape(meta["desc"]), word=html.escape(meta["word"]), path=path, v=V, nav=nav, veil=VEIL, guess=GUESS, body=body.rstrip(),
                        scripts="\n".join(f'  <script defer src="/assets/{s}.js?v={V}"></script>' for s in SCRIPTS))
     folder = os.path.join(ROOT, "dev") if name == "hub" else os.path.join(ROOT, "dev", name)
     os.makedirs(folder, exist_ok=True)

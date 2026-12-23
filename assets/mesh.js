@@ -11,9 +11,10 @@
    is covered, and the new page opens on the hit that ends the call. A click in
    the dark skips ahead. kame and blue end on one flat colour (also in
    style.css, .is-veiled), so they can carry on in another page: stay = stop there.
+   In performance mode one plain panel slides across instead (.sweep in style.css).
    ========================================================================== */
 window.Mesh = (() => {
-  const canvas = document.querySelector("#mesh"), G = window.InkGL, IN = { slash: 240, kame: 1250, blue: 1250 }, OUT = { slash: 460, kame: 700, blue: 700 }, EARLY = { slash: 40, kame: 0, blue: 0 }; // EARLY: the last cut comes just before the hit
+  let canvas = document.querySelector("#mesh"); const G = window.InkGL, IN = { slash: 240, kame: 1250, blue: 1250 }, OUT = { slash: 460, kame: 700, blue: 700 }, EARLY = { slash: 40, kame: 0, blue: 0 }; // EARLY: the last cut comes just before the hit
   const HEAD = "precision highp float;varying vec2 v;" + (G ? G.NOISE : "") + `
   uniform float p,q,t,asp; uniform vec2 at,res; uniform vec3 c0,c1,c2,c3; uniform sampler2D ta;
   float sn(vec2 p){ vec2 i=floor(p)+.5,f=fract(p); f=f*f*(3.-2.*f); return mix(mix(tn(i),tn(i+vec2(1.,0.)),f.x),mix(tn(i+vec2(0.,1.)),tn(i+1.),f.x),f.y); }
@@ -146,10 +147,18 @@ window.Mesh = (() => {
   }
   /* what is heard in a scene besides the call: name, second, loudness, speed */
   const NOISES = { slash: (V, cuts) => [["slash", 0, .5, 1], ...cuts.map((c, i) => ["slash", c.at, .42, 1.1 + i * .14]), ["slash", V - .06, .6, .86]], kame: () => [["fire", 0, .8, 1]], blue: () => [["fire", 0, .8, 1.09]] };
+  /* performance mode: the browser only has to move one panel, so it costs next to nothing */
+  const SLIDE = { slash: 300, kame: 640, blue: 640 }; let panel = null;
+  async function slide(swap, { from, to, act = "slash", stay = false }) {
+    busy = true; const me = ++run, p = panel = document.createElement("div"), t0 = performance.now(), V = 700, rgb = (c) => `rgb(${c.map((v) => Math.round(v * 255))})`, move = (a, b, duration, easing) => p.animate([{ transform: `translateX(${a}%) skewX(-14deg)` }, { transform: `translateX(${b}%) skewX(-14deg)` }], { duration, easing, fill: "both" }).finished.catch(() => {});
+    p.className = "sweep"; p.dataset.act = act; p.setAttribute("aria-hidden", "true"); p.style.setProperty("--a", rgb(from[0])); p.style.setProperty("--b", rgb(to[1])); document.body.append(p); window.Sound?.call(V / 1000, !stay, act === "slash" ? [["slash", 0, .5, 1]] : []);
+    await move(-116, 0, SLIDE.slash, "cubic-bezier(.4, 0, .2, 1)"); if (me !== run) return; swap(); if (stay) return;
+    await new Promise((r) => setTimeout(r, Math.max(60, V - 40 - (performance.now() - t0)))); await move(0, 116, 420, "cubic-bezier(.5, 0, .75, .5)"); if (me === run) clear();
+  }
   /* swap() runs once the screen is covered */
   async function go(swap, { x = innerWidth / 2, y = innerHeight / 2, from, to, act = "slash", stay = false } = {}) {
     const S = window.Sound;
-    if (FX.motionOff() || busy) { if (!busy) S?.call(); swap(); return false; } fetchArt(); if (!setup()) { swap(); return false; }
+    if (FX.motionOff() || busy) { if (!busy) S?.call(); swap(); return false; } if (FX.perf()) { slide(swap, { from, to, act, stay }); return true; } fetchArt(); if (!setup()) { swap(); return false; }
     busy = true; const me = ++run, V = act === "slash" ? 700 : IN[act] + 40, hold = stay ? 1e6 : V - EARLY[act] - IN[act], asp = innerWidth / innerHeight; let t0 = 0, now = 0, swapped = false, struck = stay;
     size(); const look = { x, y, from, to, hold, act, stay }; if (act === "slash") { look.scene = window.Strokes.scene(V / 1000, asp); look.first = { at: 0, x: (x / innerWidth * 2 - 1) * asp, y: 1 - y / innerHeight * 2, c: .8776, s: .4794 }; ink.n = 0; }
     S?.call(V / 1000, !stay, NOISES[act](V / 1000, look.scene?.cuts));
@@ -162,9 +171,12 @@ window.Mesh = (() => {
     });
     return true;
   }
-  function clear() { run++; canvas.style.display = ""; canvas.style.pointerEvents = ""; busy = false; }
+  function clear() { run++; canvas.style.display = ""; canvas.style.pointerEvents = ""; busy = false; panel?.remove(); panel = null; if (!FX.live()) free(); }
+  // gives the graphics memory back
+  function free() { if (!gl) return; const fresh = canvas.cloneNode(); fresh.width = fresh.height = 1; gl.getExtension("WEBGL_lose_context")?.loseContext(); canvas.replaceWith(fresh); canvas = fresh; gl = progs = draw = deep = null; for (const a of Object.values(art)) a.tex = null; }
   // get everything ready while nothing is happening, so the first click is instant
-  const warm = async () => { if (draw || FX.motionOff() || !begin()) return; fetchArt(); try { await G.ready(gl, Object.values(progs)); } catch {} if (draw || busy || !setup()) return; size(); const c = Scene.colours, asp = innerWidth / innerHeight; for (const act of Object.keys(PLAY)) paint(0, { x: 0, y: 0, from: c, to: c, hold: 0, act, scene: window.Strokes.scene(.7, asp), first: { at: 0, x: 0, y: 0, c: 1, s: 0 } }); };
-  addEventListener("load", () => setTimeout(warm, document.documentElement.classList.contains("has-gate") ? 250 : 1500));
-  return { go, clear, IN, get busy() { return busy; } };
+  let timer; const warm = async () => { if (draw || !FX.live() || !begin()) return; fetchArt(); try { await G.ready(gl, Object.values(progs)); } catch {} if (draw || busy || !gl || !setup()) return; size(); const c = Scene.colours, asp = innerWidth / innerHeight; for (const act of Object.keys(PLAY)) paint(0, { x: 0, y: 0, from: c, to: c, hold: 0, act, scene: window.Strokes.scene(.7, asp), first: { at: 0, x: 0, y: 0, c: 1, s: 0 } }); };
+  const soon = (ms) => { clearTimeout(timer); timer = setTimeout(warm, ms); }; addEventListener("load", () => soon(document.documentElement.classList.contains("has-gate") ? 250 : 1500));
+  document.addEventListener("sky:motion", () => { if (!FX.live()) { if (!busy) free(); } else if (document.readyState === "complete") soon(3000); });
+  return { go, clear, get IN() { return FX.perf() ? SLIDE : IN; }, get busy() { return busy; } };
 })();

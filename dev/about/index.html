@@ -7,6 +7,11 @@
   <title>About skyvaint</title>
   <meta name="description" content="Fullstack Luau programmer and UI designer from Spain. Seven years of Roblox work, and the maker of skyvaint utility.">
   <meta name="theme-color" content="#000000">
+  <script>/* performance mode, first decision: what this visitor picked, or what this device showed last time, or else a guess. assets/fx.js takes it from here */
+  (function (page, n) { var s = "", memory = n.deviceMemory || 8, cores = n.hardwareConcurrency || 8; try { s = localStorage.getItem("sky:performance") || ""; } catch (e) {}
+    var slow = s.indexOf("slow:") === 0 && Date.now() < +s.slice(5), saver = n.connection && n.connection.saveData, weak = memory <= 2 || cores <= 2 || saver || (memory <= 4 && (cores <= 4 || /Android/.test(n.userAgent)));
+    if (s === "on" || slow || (s !== "off" && weak)) page.classList.add("perf", "static");
+  })(document.documentElement, navigator);</script>
   <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="skyvaint">
@@ -19,18 +24,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Protest+Revolution&amp;family=Yuji+Boku&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/style.css?v=20">
-  <link rel="stylesheet" href="/assets/dev.css?v=20">
-  <script defer src="/portfolio.js?v=20"></script>
-  <script defer src="/assets/fx.js?v=20"></script>
-  <script defer src="/assets/ink-gl.js?v=20"></script>
-  <script defer src="/assets/scene.js?v=20"></script>
-  <script defer src="/assets/strokes.js?v=20"></script>
-  <script defer src="/assets/mesh.js?v=20"></script>
-  <script defer src="/assets/melt.js?v=20"></script>
-  <script defer src="/assets/sound.js?v=20"></script>
-  <script defer src="/assets/gate.js?v=20"></script>
-  <script defer src="/assets/dev.js?v=20"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=21">
+  <link rel="stylesheet" href="/assets/dev.css?v=21">
+  <script defer src="/portfolio.js?v=21"></script>
+  <script defer src="/assets/fx.js?v=21"></script>
+  <script defer src="/assets/ink-gl.js?v=21"></script>
+  <script defer src="/assets/scene.js?v=21"></script>
+  <script defer src="/assets/strokes.js?v=21"></script>
+  <script defer src="/assets/mesh.js?v=21"></script>
+  <script defer src="/assets/melt.js?v=21"></script>
+  <script defer src="/assets/sound.js?v=21"></script>
+  <script defer src="/assets/gate.js?v=21"></script>
+  <script defer src="/assets/dev.js?v=21"></script>
   <script>/* dark until ready when coming from the other place, otherwise the entrance (assets/gate.js) */
   (function (d, l) { function open() { var b = window.skyBeam = new Image(); b.src = "/assets/acts/beam-" + d.dataset.act + ".webp"; if (b.decode) b.decode().catch(function () {}); d.classList.add("is-opening"); setTimeout(function () { d.classList.remove("is-veiled", "is-opening"); }, 700); }
     try { var a = JSON.parse(sessionStorage.getItem("sky-arrive")), n = performance.getEntriesByType("navigation")[0]; sessionStorage.removeItem("sky-arrive");
@@ -57,7 +62,7 @@
 <section class="dv-hero is-art" data-tone="black" data-grab data-cursor="Click or hold" aria-label="About me">
   <div class="shell dv-hero-grid">
     <div class="dv-hero-copy" data-quiet><h1 class="title">I’m skyvaint.</h1><p class="hero-text">I program Roblox games, design the UI on top, and make a Windows app for people who do the same.</p><div class="actions"><a class="btn" href="/#commission"><span>Work with me</span></a><a class="link" href="#ask"><span>Ask me in Luau</span></a></div></div>
-    <i class="dv-obj dv-art" data-shape="fighter" data-hole data-front><img src="/assets/brand/fighter-cut.webp" alt="" width="1122" height="1402"></i>
+    <i class="dv-obj dv-art" data-shape="fighter" data-hole data-front><img src="/assets/still/hero.webp" alt="" width="1376" height="1178" loading="lazy"></i>
   </div>
 </section>
 
@@ -92,12 +97,18 @@
   </main>
 
   <footer class="footer" data-tone="black">
-    <p class="last" aria-hidden="true"><span data-shape="name">SKYVAINT</span></p>
+    <p class="last" aria-hidden="true"><span data-shape="name" data-text="SKYVAINT">SKYVAINT</span></p>
     <div class="shell footer-row" data-quiet>
       <span>© <span id="year">2026</span> skyvaint</span>
       <div class="footer-links"><span>With <a href="https://portfolio.devace.net/" target="_blank" rel="noopener noreferrer">ace</a></span><a href="/">Portfolio</a><button class="motion-toggle" type="button" aria-pressed="false">Pause motion</button></div>
     </div>
   </footer>
+
+  <!-- Performance mode: pictures instead of the live 3D scene. Turns itself on for slow devices (assets/fx.js) -->
+  <div class="perf-box">
+    <p class="perf-note" role="status"></p>
+    <button class="perf-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 18.5a9.5 9.5 0 1 1 15.6 0"/><path class="needle" d="M12 14.5V7.6"/></svg><span>Performance mode <b aria-hidden="true">off</b></span></button>
+  </div>
 
   <canvas id="mesh" aria-hidden="true"></canvas>
   <div class="cursor" aria-hidden="true"><i></i><b></b></div>

@@ -57,7 +57,7 @@
     const big = $$(".num-big", main); if (big.length) {
       const room = root.clientWidth, w = Math.min(room, 2000) - 2 * parseFloat(getComputedStyle(big[0].parentNode).paddingLeft), h = innerHeight * (room < 760 ? .3 : .4);
       ruler.replaceChildren(...big.map((n) => { const c = el("span", n.className, n.textContent); c.style.fontVariantNumeric = getComputedStyle(n).fontVariantNumeric; return c; })); const wide = [...ruler.children].map((n) => n.offsetWidth || 1); ruler.replaceChildren();
-      big.forEach((n, i) => { n.classList.toggle("has-tail", /[,yg]/.test(n.textContent)); n.style.setProperty("--fs", Math.floor(Math.min(w / wide[i] * 100, h / .84)) + "px"); });
+      big.forEach((n, i) => { n.dataset.text = n.textContent; n.classList.toggle("has-tail", /[,yg]/.test(n.textContent)); n.style.setProperty("--fs", Math.floor(Math.min(w / wide[i] * 100, h / .84)) + "px"); });
     }
     Scene.refresh();
   }
@@ -80,7 +80,7 @@
     const melt = Melt.player(box), pics = SHOTS.map(([n]) => { const i = new Image(); i.src = `/assets/dev/${n}.webp`; i.alt = ""; return i; }); let at = -1, since = performance.now(), picked = false, near = false;
     const show = (i, spot, hand) => { i = (i + SHOTS.length) % SHOTS.length; if (hand) picked = true; since = performance.now(); if (i === at) return; at = i; const n = pics[i].cloneNode(); n.alt = `skyvaint utility, ${SHOTS[i][1]}`; melt.to(n, spot); onShow?.(i); };
     life.see(box, (v) => { near = v; since = performance.now(); }, { threshold: .3 }); show(0);
-    life.frame(() => { if (!near || picked || document.hidden || FX.motionOff()) { onShow?.(at, 0); return; } const p = (performance.now() - since) / 5200; onShow?.(at, clamp(p)); if (p >= 1) show(at + 1); });
+    let told = 0; life.frame((t) => { if (FX.perf() && t - told < 240) return; told = t; if (!near || picked || document.hidden || FX.motionOff()) { onShow?.(at, 0); return; } const p = (performance.now() - since) / 5200; onShow?.(at, clamp(p)); if (p >= 1) show(at + 1); });
     return { show, get at() { return at; } };
   }
 
@@ -93,10 +93,14 @@
       spin.drift = .09;
       life.on(document, "keydown", (e) => { if (!/^Arrow(Left|Right)$/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || scrollY > innerHeight * .5 || e.target.matches?.("input, textarea")) return; e.preventDefault(); const i = (front + (e.key === "ArrowRight" ? 1 : N - 1)) % N; links[i].focus({ preventScroll: true }); turnTo(i); });
       const column = matchMedia("(max-width: 760px), (max-width: 1100px) and (orientation: portrait)");
+      // the same places for the picture of the planet: tilted and leaning like the live one (see matrix() in scene.js)
+      const still = (o, a) => { const b = .36, l = -.17, x = Math.cos(a) * 1.98, z = Math.sin(a) * 1.98, y = -Math.sin(b) * z, d = Math.cos(b) * z, S = o.height / innerHeight, k = 3 / (3 - d * S) * o.height / 2; return { x: o.left + o.width / 2 + (x * Math.cos(l) - y * Math.sin(l)) * k, y: o.top + o.height / 2 - (x * Math.sin(l) + y * Math.cos(l)) * k, near: d / 3.96 + .5 }; };
+      let laid = "";
       life.frame(() => {
-        if (FX.motionOff() || column.matches) { if (orbit.classList.contains("is-live")) { orbit.classList.remove("is-live"); links.forEach((a) => a.removeAttribute("style")); } return; }
-        const r = hero.getBoundingClientRect(); if (r.bottom < 0) return; const f = clamp((scrollY - innerHeight * .06) / (innerHeight * .5)), pull = f * f * (3 - 2 * f); const o = $(".hub-planet", hero).getBoundingClientRect(), mid = o.left + o.width / 2, size = o.width; let best = -1; // the words go into the hole with the planet
-        const at = links.map((_, i) => { const a = i / N * TAU + pull * 3.2, d = 1.98 * (1 - pull); return Scene.at("saturn", [Math.cos(a) * d, 0, Math.sin(a) * d]); }); if (!at[0]) return;
+        if (FX.live()) laid = ""; else if (!column.matches) { const key = [innerWidth, innerHeight, document.fonts?.status, root.className].join(); if (key === laid) return; laid = key; }
+        if (column.matches) { if (orbit.classList.contains("is-live")) { orbit.classList.remove("is-live"); links.forEach((a) => a.removeAttribute("style")); } return; }
+        const r = hero.getBoundingClientRect(); if (r.bottom < 0 && FX.live()) return; const f = FX.live() ? clamp((scrollY - innerHeight * .06) / (innerHeight * .5)) : 0, pull = f * f * (3 - 2 * f); const o = $(".hub-planet", hero).getBoundingClientRect(), mid = o.left + o.width / 2, size = o.width; let best = -1; // the words go into the hole with the planet
+        const at = links.map((_, i) => { if (!FX.live()) return still(o, i / N * TAU - Math.PI / 2); const a = i / N * TAU + pull * 3.2, d = 1.98 * (1 - pull); return Scene.at("saturn", [Math.cos(a) * d, 0, Math.sin(a) * d]); }); if (!at[0]) return;
         at.forEach((p, i) => { if (p.near > best) { best = p.near; front = i; } });
         const walls = solid.map((n) => { range.selectNodeContents(n); return range.getBoundingClientRect(); }).filter((b) => b.width);
         at.forEach((p, i) => { const s = (.5 + p.near * .62) * (1 - pull * .92), hw = links[i].offsetWidth * s / 2 + 14, hh = links[i].offsetHeight * s / 2 + 10; for (const b of walls) { const side = clamp((Math.min(p.x + hw, b.right) - Math.max(p.x - hw, b.left) + 60) / 60), low = b.bottom + hh; if (side && p.y < low && p.y > b.top - hh) p.y += (low - p.y) * side; } links[i].style.transform = `translate3d(${(p.x - r.left).toFixed(1)}px, ${(p.y - r.top).toFixed(1)}px, 0) translate(-50%, -50%) scale(${s.toFixed(3)})`; links[i].style.opacity = ((.42 + p.near * .58) * (1 - pull) * (p.near < .5 ? .08 + .92 * clamp((Math.abs(p.x - mid) / size - .3) / .12) : 1)).toFixed(3); links[i].style.zIndex = Math.round(p.near * 10); links[i].classList.toggle("is-front", i === front && pull < .1); });
@@ -237,12 +241,12 @@
     const x = c.getContext("2d"), G = 44, bits = Array.from({ length: G * G }, () => [Math.random(), Math.random(), Math.random()]); let now = null, run = 0;
     const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
     const size = () => { const w = Math.round(c.clientWidth * Math.min(2, devicePixelRatio || 1)); if (c.width !== w) { c.width = w; c.height = w; } return w; };
-    function draw(img, p) { // p: 0 = whole, 1 = gone
-      if (!img) return; const W = c.width, S = W / 1.6, o = (W - S) / 2, s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2; if (p <= 0) { x.globalAlpha = 1; x.drawImage(img, sx, sy, s, s, o, o, S, S); return; }
+    function draw(img, p, see = 1) { // p: 0 = whole, 1 = gone
+      if (!img) return; const W = c.width, S = W / 1.6, o = (W - S) / 2, s = Math.min(img.naturalWidth, img.naturalHeight), sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2; if (p <= 0) { x.globalAlpha = see; x.drawImage(img, sx, sy, s, s, o, o, S, S); x.globalAlpha = 1; return; }
       const q = S / G, sq = s / G; for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { const b = bits[j * G + i], t = clamp((p * 1.75 - (1 - i / G) * .45 - b[0] * .3)); if (t >= 1) continue; const e = t * t, a = b[1] * TAU + e * 3, k = q * (1 - e * .75) + .6; x.globalAlpha = 1 - t; x.drawImage(img, sx + i * sq, sy + j * sq, sq, sq, o + i * q + (Math.cos(a) * .12 + .2) * W * e, o + j * q + (Math.sin(a) * .14 - .12 * b[2]) * W * e, k, k); } x.globalAlpha = 1;
     }
     life.on(window, "resize", () => { size(); x.clearRect(0, 0, c.width, c.height); draw(now, 0); }); life.end(() => run++);
-    return async (src) => { const me = ++run, next = await load(src); if (me !== run || !next) return; const old = now; now = next; size(); const t0 = performance.now(), ms = FX.motionOff() ? 1 : 950; requestAnimationFrame(function go(t) { if (me !== run) return; const p = clamp((t - t0) / ms); x.clearRect(0, 0, c.width, c.height); draw(old, p * 1.15 + .01); draw(next, old || ms > 1 ? clamp(1.12 - p * 1.12) : 0); if (p < 1) requestAnimationFrame(go); }); };
+    return async (src) => { const me = ++run, next = await load(src); if (me !== run || !next) return; const old = now; now = next; size(); const t0 = performance.now(), ms = FX.motionOff() ? 1 : FX.perf() ? 260 : 950; requestAnimationFrame(function go(t) { if (me !== run) return; const p = clamp((t - t0) / ms); x.clearRect(0, 0, c.width, c.height); if (FX.perf()) { draw(p < 1 ? old : next, 0); if (p < 1) draw(next, 0, p); else return; requestAnimationFrame(go); return; } draw(old, p * 1.15 + .01); draw(next, old || ms > 1 ? clamp(1.12 - p * 1.12) : 0); if (p < 1) requestAnimationFrame(go); }); };
   }
 
   /* =============================================================== every page */
@@ -250,7 +254,7 @@
   function begin() {
     Object.assign(Scene.spin, { va: 0, vb: 0, b: 0, to: null, drift: main.dataset.page === "utility" ? .12 : 0 });
     $$("[data-rise]", main).forEach((n) => { const text = n.textContent; n.setAttribute("aria-label", text); n.textContent = ""; text.split(" ").forEach((w, i) => { const s = el("span", "word", w); s.style.setProperty("--i", i); s.setAttribute("aria-hidden", "true"); n.append(s, " "); }); revealer.observe(n); });
-    clocks(); life.every(1000, clocks); fillReleases(main); pages[main.dataset.page]?.(); fit();
+    FX.pictures(); clocks(); life.every(1000, clocks); fillReleases(main); pages[main.dataset.page]?.(); fit();
   }
 
   let last = null; addEventListener("pointerdown", (e) => { last = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
@@ -279,7 +283,7 @@
   /* menu on small screens, motion switch */
   const toggle = $(".nav-toggle"), nav = $("#navigation"), menu = (on) => { nav.classList.toggle("is-open", on); toggle.setAttribute("aria-expanded", String(on)); toggle.textContent = on ? "Close" : "Menu"; };
   toggle.addEventListener("click", () => menu(!nav.classList.contains("is-open"))); nav.addEventListener("click", (e) => { if (e.target.closest("a")) menu(false); }); document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("is-open")) { menu(false); toggle.focus(); } });
-  const motion = $(".motion-toggle"), pause = (off, save = true) => { root.classList.toggle("motion-paused", off); FX.syncStatic(); motion.setAttribute("aria-pressed", String(off)); motion.textContent = off ? "Resume motion" : "Pause motion"; if (save) localStorage.setItem("sky-motion", off ? "off" : "on"); document.dispatchEvent(new Event("sky:motion")); requestAnimationFrame(fit); };
+  const motion = $(".motion-toggle"), pause = (off, save = true) => { root.classList.toggle("motion-paused", off); FX.sync(); motion.setAttribute("aria-pressed", String(off)); motion.textContent = off ? "Resume motion" : "Pause motion"; if (save) localStorage.setItem("sky-motion", off ? "off" : "on"); requestAnimationFrame(fit); };
   motion.addEventListener("click", () => { pause(motion.getAttribute("aria-pressed") === "false"); motion.scrollIntoView({ block: "end", behavior: "instant" }); }); if (localStorage.getItem("sky-motion") === "off") pause(true, false);
   /* sound: wooden blocks on every button, a drum when you hit the scene */
   main.addEventListener("click", (e) => { const b = e.target.closest("button, summary, a, .tour-screen, .pf-pic"); if (b) { if (!inside(b.closest("a")) && b.id !== "rx" && b.id !== "tw-play") Sound.clack(); } else if (e.target.closest("[data-grab]") && !root.classList.contains("is-turning")) Sound.don(.6); });

@@ -1,3 +1,3 @@
 /* no JavaScript: a plain black page */
 [data-tone] { background: #000; }
-.hero-art img, .for-art img { display: block !important; width: 100%; height: 100%; object-fit: contain; } .reveal, [data-rise] { opacity: 1 !important; transform: none !important; } .cursor, #scene, #mesh { display: none !important; }
+.hero-art img, .for-art img { display: block !important; width: 100%; height: 100%; object-fit: contain; } .reveal, [data-rise] { opacity: 1 !important; transform: none !important; } .cursor, #scene, #mesh, .perf-box { display: none !important; }

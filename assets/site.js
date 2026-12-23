@@ -63,19 +63,24 @@ const isVideoFile = (v) => /\.(mp4|webm)$/i.test(v || "");
 
 /* ==========================================================================
    Clips: muted loops that load and play only while they are on screen.
+   Performance mode plays one at a time, whichever is most in view.
    ========================================================================== */
-const clipsInView = new Set();
+const clipsInView = new Map(); // clip: how much of it is on screen, in px²
 function playClip(v) {
   if (!v.src && v.dataset.src) v.src = v.dataset.src;
   v.play().catch(() => {});
 }
 const clipObserver = new IntersectionObserver((entries) => {
-  for (const { target: v, isIntersecting } of entries) {
-    if (isIntersecting) { clipsInView.add(v); if (!FX.motionOff() && !v.userPaused) playClip(v); }
-    else { clipsInView.delete(v); v.pause(); }
+  for (const { target: v, intersectionRatio, intersectionRect: r } of entries) {
+    if (intersectionRatio > .29) clipsInView.set(v, r.width * r.height); else { clipsInView.delete(v); v.pause(); }
   }
-}, { threshold: .3 });
-function syncClips() { for (const v of clipsInView) FX.motionOff() || v.userPaused ? v.pause() : playClip(v); }
+  syncClips();
+}, { threshold: [0, .3, .6, .9] });
+function syncClips() {
+  let only = null; if (FX.perf()) for (const [v, seen] of clipsInView) if (!v.userPaused && (!only || seen > clipsInView.get(only) * 1.05)) only = v;
+  for (const v of clipsInView.keys()) FX.motionOff() || v.userPaused || (only && v !== only) ? v.pause() : playClip(v);
+}
+document.addEventListener("sky:motion", syncClips);
 function makeClip(src, label, poster) {
   const v = el("video");
   Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none" });
@@ -297,7 +302,7 @@ function fitNumbers() {
   const big = $$(".num-big"), room = root.clientWidth, w = Math.min(room, 2000) - 2 * parseFloat(getComputedStyle(big[0].parentNode).paddingLeft), h = Math.min(innerHeight, $(".hero").offsetHeight + 64) * (room < 760 ? .3 : .38);
   const key = [w, Math.round(h), !!document.fonts?.check("900 20px Archivo"), ...big.map((n) => n.textContent)].join("|"); if (key === fitted) return; fitted = key;
   ruler.replaceChildren(...big.map((n) => el("span", "num-big", n.textContent))); const wide = [...ruler.children].map((n) => n.offsetWidth || 1); ruler.replaceChildren();
-  big.forEach((n, i) => { n.classList.toggle("has-tail", /[,yg]/.test(n.textContent)); n.style.setProperty("--fs", Math.floor(Math.min(w / wide[i] * 100, h / .84)) + "px"); });
+  big.forEach((n, i) => { n.dataset.text = n.textContent; n.classList.toggle("has-tail", /[,yg]/.test(n.textContent)); n.style.setProperty("--fs", Math.floor(Math.min(w / wide[i] * 100, h / .84)) + "px"); });
   Scene.refresh();
 }
 let fitT; addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitNumbers, 60); }); document.fonts?.ready.then(fitNumbers);
@@ -363,7 +368,7 @@ function renderUI() {
     }
     flow.append(row);
   });
-  const layoutUI = () => $("#ui").classList.toggle("flowing", !FX.motionOff() && !grid.classList.contains("show-all"));
+  const layoutUI = () => $("#ui").classList.toggle("flowing", FX.live() && !grid.classList.contains("show-all"));
   layoutUI(); document.addEventListener("sky:motion", layoutUI);
   const more = $("#ui-more"), label = $("span", more);
   if (P.ui.length <= SHOWN) more.hidden = true;
@@ -729,12 +734,10 @@ const spy = new IntersectionObserver((entries) => {
 
 const motionToggle = $(".motion-toggle");
 function setMotionPaused(paused, save = true) {
-  root.classList.toggle("motion-paused", paused); FX.syncStatic();
+  root.classList.toggle("motion-paused", paused); FX.sync();
   motionToggle.setAttribute("aria-pressed", String(paused));
   motionToggle.textContent = paused ? "Resume motion" : "Pause motion";
   if (save) localStorage.setItem("sky-motion", paused ? "off" : "on");
-  syncClips();
-  document.dispatchEvent(new Event("sky:motion"));
   requestAnimationFrame(fitNumbers);
 }
 motionToggle.addEventListener("click", () => { const n = motionToggle; setMotionPaused(n.getAttribute("aria-pressed") === "false"); n.scrollIntoView({ block: "end", behavior: "instant" }); });

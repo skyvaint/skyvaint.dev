@@ -28,7 +28,7 @@ window.Gate = (() => {
   }
   // the script in <head> and style.css open the page by themselves; this adds the hit, and the wave once the scene is up
   async function arrive() {
-    try { sessionStorage.removeItem("sky-arrive"); } catch {} if (FX.motionOff()) return; Sound.start(); Sound.hit();
+    try { sessionStorage.removeItem("sky-arrive"); } catch {} if (FX.motionOff()) return; Sound.start(); Sound.hit(); if (!FX.live()) return;
     for (const end = performance.now() + 2600; !Scene.ready && performance.now() < end;) await wait(16); Scene.hit(innerWidth / 2, innerHeight / 2, 1.6);
   }
   if (root.classList.contains("is-veiled")) arrive();

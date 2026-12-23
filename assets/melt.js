@@ -2,7 +2,7 @@
 /* ==========================================================================
    Melt: clips never hard-cut. The picture burns away into the next clip from
    where you clicked, and the fire is purple, cyan, blue and pink. Both videos
-   keep playing meanwhile.
+   keep playing meanwhile. In performance mode they simply fade.
 
    const p = Melt.player(box)
    p.to(element, {x, y})        melt from what is showing to a new <video>/<img>
@@ -10,7 +10,7 @@
    p.watch(video, [seconds])    melt over the cuts already baked into a video
    ========================================================================== */
 window.Melt = (() => {
-  const G = window.InkGL, gpu = document.createElement("canvas"), MS = 1050; let gl = null, prog, draw, tried = false; const active = new Set();
+  const G = window.InkGL, MS = 1050; let gpu = document.createElement("canvas"), gl = null, prog, draw, tried = false, age = 0; const active = new Set();
   const FS = "precision highp float;varying vec2 v;" + `
   uniform sampler2D A,B; uniform vec2 box,fa,fb,at; uniform float p,t,cell;
   vec3 ta(vec2 u){return texture2D(A,(clamp(u,.001,.999)-.5)*fa+.5).rgb;} vec3 tb(vec2 u){return texture2D(B,(clamp(u,.001,.999)-.5)*fb+.5).rgb;}
@@ -25,16 +25,17 @@ window.Melt = (() => {
   }`;
   function begin() { if (tried) return; tried = true; gl = G && G.context(gpu, { alpha: false, preserveDrawingBuffer: true }); if (gl) { prog = G.program(gl, G.QUAD, FS); draw = G.quad(gl); } }
   function setup() { begin(); if (!gl) return false; try { prog.u; } catch (err) { console.warn("Clips will swap without melting:", err.message); gl = null; } return !!gl; }
-  addEventListener("load", () => setTimeout(() => { if (!FX.motionOff()) begin(); }, 2200)); // compiled long before the first clip changes
+  addEventListener("load", () => setTimeout(() => { if (FX.live()) begin(); }, 2200)); // compiled long before the first clip changes
+  document.addEventListener("sky:motion", () => { if (FX.live() || !gl) return; gl.getExtension("WEBGL_lose_context")?.loseContext(); gpu = document.createElement("canvas"); gl = null; tried = false; age++; }); // gives the graphics memory back
   const size = (s) => [s.videoWidth || s.naturalWidth || s.width, s.videoHeight || s.naturalHeight || s.height], usable = (s) => !!s && (s.tagName === "VIDEO" ? s.readyState >= 2 : s.tagName === "IMG" ? s.complete && s.naturalWidth > 0 : s.width > 0);
 
   function player(box) {
     const c = document.createElement("canvas"), cx = c.getContext("2d"), snap = document.createElement("canvas"), sx = snap.getContext("2d"); c.className = "melt"; c.hidden = true; c.setAttribute("aria-hidden", "true"); box.append(c);
-    let now = null, job = null, texA, texB, turn = 0, marks = null, film = null, armed = -1;
+    let now = null, job = null, texA, texB, made = -1, turn = 0, marks = null, film = null, armed = -1;
     const load = (t, s) => { gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, s); };
     const fit = (s, w, h) => { const [a, b] = size(s), r = (w / h) / (a / b); return r < 1 ? [r, 1] : [1, 1 / r]; };
     function paint(a, b, p, at) {
-      const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; const q = Math.min(1.5, devicePixelRatio || 1, 1500 / w), X = Math.round(w * q), Y = Math.round(h * q); if (gpu.width < X || gpu.height < Y) { gpu.width = Math.max(gpu.width, X); gpu.height = Math.max(gpu.height, Y); } if (!texA) { texA = G.texture(gl); texB = G.texture(gl); }
+      const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; const q = Math.min(1.5, devicePixelRatio || 1, 1500 / w), X = Math.round(w * q), Y = Math.round(h * q); if (gpu.width < X || gpu.height < Y) { gpu.width = Math.max(gpu.width, X); gpu.height = Math.max(gpu.height, Y); } if (made !== age) { made = age; texA = G.texture(gl); texB = G.texture(gl); }
       load(texA, a); load(texB, b); gl.viewport(0, gpu.height - Y, X, Y); gl.useProgram(prog.p); const u = prog.u; G.bind(gl, 0, texA, u.A); G.bind(gl, 1, texB, u.B); gl.uniform2f(u.box, w, h); gl.uniform2fv(u.fa, fit(a, w, h)); gl.uniform2fv(u.fb, fit(b, w, h)); gl.uniform2f(u.at, ...at); gl.uniform1f(u.p, p); gl.uniform1f(u.t, performance.now() / 1000); gl.uniform1f(u.cell, Math.max(46, w / 11)); draw();
       if (c.width !== X || c.height !== Y) { c.width = X; c.height = Y; } cx.drawImage(gpu, 0, 0, X, Y, 0, 0, X, Y); if (c.hidden) c.hidden = false;
     }
@@ -45,12 +46,12 @@ window.Melt = (() => {
       try { if (usable(j.a) && usable(j.b)) paint(j.a, j.b, p, j.at); } catch { finish(); return; } if (e >= 1) finish();
     }
     const run = (a, b, at, done) => { finish(); job = { a, b, at, done, t0: 0 }; active.add(tick); wake(); };
-    const can = () => !FX.motionOff() && !document.hidden && setup();
+    const can = () => FX.live() && !document.hidden && setup(), fades = () => FX.perf() && !FX.motionOff() && !document.hidden;
     const ready = (s, ms = 2600) => new Promise((ok) => { if (usable(s)) return ok(true); const on = () => ok(usable(s)); for (const e of ["loadeddata", "load", "canplay", "error"]) s.addEventListener(e, on, { once: true }); setTimeout(on, ms); });
 
     /* cuts inside a film: hold the last frame before the cut, then melt out of it */
     function scan() {
-      if (!film || !marks || film.paused || FX.motionOff()) { if (!job && armed >= 0) { armed = -1; c.hidden = true; } return; } const t = film.currentTime, end = film.duration || 1e9;
+      if (!film || !marks || film.paused || !FX.live()) { if (!job && armed >= 0) { armed = -1; c.hidden = true; } active.delete(scan); return; } const t = film.currentTime, end = film.duration || 1e9;
       if (armed >= 0) { const m = marks[armed] ?? end, past = armed >= marks.length ? t < end - 1 : t >= m + .02; if (past) { const s = snap; armed = -1; run(s, film, [.5, .5], () => {}); } else if (t < m - .4 && armed < marks.length) { armed = -1; c.hidden = true; } else { if (t < m - .05) still(film); try { paint(snap, snap, 0, [.5, .5]); } catch { marks = null; c.hidden = true; } } return; }
       if (job || film.seeking || !setup()) return; const next = marks.findIndex((m) => m > .1 && t > m - .22 && t < m - .06), wrap = t > end - .22 && t < end - .06; if (next >= 0 || wrap) { armed = next >= 0 ? next : marks.length; still(film); try { paint(snap, snap, 0, [.5, .5]); } catch { armed = -1; } }
     }
@@ -60,14 +61,16 @@ window.Melt = (() => {
       adopt(el) { now = el; },
       async to(el, at = {}) {
         const mine = ++turn; finish(); const old = now, spot = [at.x ?? .5, at.y ?? .5]; if (el === old) return; box.insertBefore(el, box.firstChild); if (!old) { now = el; return; }
-        const ok = can() && await ready(el); if (mine !== turn) { if (now !== el) el.remove(); return; } const swap = () => { now = el; old.remove(); };
-        if (ok && usable(old) && can()) { now = el; run(old, el, spot, () => old.remove()); } else swap();
+        const ok = (can() || fades()) && await ready(el); if (mine !== turn) { if (now !== el) el.remove(); return; } const swap = () => { now = el; old.remove(); };
+        if (ok && usable(old) && can()) { now = el; run(old, el, spot, () => old.remove()); }
+        else if (ok && fades()) { now = el; old.pause?.(); old.animate([{ opacity: 1 }, { opacity: 0 }], 320).finished.catch(() => {}).then(() => old.remove()); }
+        else swap();
       },
       cut(v, seconds, at = {}) {
         finish(); armed = -1; const go = () => { v.currentTime = seconds; }; if (!usable(v) || !can()) { v.readyState ? go() : v.addEventListener("loadedmetadata", go, { once: true }); return; }
         const s = still(v), spot = [at.x ?? .5, at.y ?? .5]; try { paint(s, s, 0, spot); } catch { go(); return; } let started = false; const start = () => { if (started) return; started = true; run(s, v, spot, () => {}); }; v.addEventListener("seeked", start, { once: true }); setTimeout(start, 900); go();
       },
-      watch(v, list) { film = v; marks = list; active.add(scan); v.addEventListener("play", () => { active.add(scan); wake(); }); wake(); },
+      watch(v, list) { film = v; marks = list; const look = () => { if (!v.paused && FX.live()) { active.add(scan); wake(); } }; v.addEventListener("play", look); document.addEventListener("sky:motion", look); look(); },
     };
   }
 

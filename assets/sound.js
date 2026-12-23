@@ -57,7 +57,7 @@ window.Sound = (() => {
     if (!AC || !on) return false; if (ctx) { if (ctx.state === "suspended" && !document.hidden) ctx.resume().catch(() => {}); return true; }
     ctx = new AC(); const out = ctx.createDynamicsCompressor(), all = ctx.createGain(); all.gain.value = .55; dry = ctx.createGain(); wet = ctx.createGain(); wet.gain.value = .3; // a wooden theatre around it
     const room = ctx.createConvolver(), rate = ctx.sampleRate, ir = ctx.createBuffer(2, rate * 1.3 | 0, rate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < d.length; i++) { const t = i / rate; l += (rnd() - l) * mix(.55, .12, clamp(t)); d[i] = l * Math.exp(-t * 4.8) * (t < .012 ? 0 : 1); } } room.buffer = ir;
-    dry.connect(out); wet.connect(room).connect(out); out.connect(all).connect(ctx.destination); return true;
+    dry.connect(out); if (!window.FX?.perf()) wet.connect(room).connect(out); out.connect(all).connect(ctx.destination); return true;
   }
   function play(name, { arg, at = 0, gain = 1, rate = 1, gap = 0, skip = 0 } = {}) {
     if (!on || !ctx || document.hidden) return null; const now = performance.now(); if (gap && now - (lastAt[name] || 0) < gap) return null; lastAt[name] = now;
@@ -93,7 +93,10 @@ window.Sound = (() => {
   const api = { call: safe(call), cut: safe(cut), start: safe(start), hit: safe((landing) => { if (!start()) return; strike(); if (landing && own.blast) play("blast", { gain: .5, skip: .7 }); }), play: safe(play), make, get on() { return on; }, get running() { return ctx?.state === "running"; }, koto: (i, gain = .22) => play("koto", { arg: i, gain, gap: 60 }), clack: (gain = .3) => play("clack", { gain, rate: .97 + Math.random() * .06, gap: 40 }), don: (gain = .6, rate = 1) => play("don", { gain, rate, gap: 90 }),
     set(v) { on = v; localStorage.setItem("sky-sound", v ? "on" : "off"); if (v) { start(); api.clack(.5); } else if (ctx) { ctx.close(); ctx = null; calls = []; } } };
   for (const t of ["pointerdown", "keydown"]) addEventListener(t, start, true); document.addEventListener("visibilitychange", () => { if (ctx) document.hidden ? ctx.suspend() : ctx.resume(); });
-  const early = () => { if (on && AC) for (let i = 0; i < 11; i++) setTimeout(() => get("koto", i), 0); if (on && AC) for (const [n, arg] of [["pon"], ["clack"], ["don"], ["yo"], ["slash"], ["charge"], ["aura", 0], ["aura", 1]]) setTimeout(() => get(n, arg), 0); }; addEventListener("load", () => setTimeout(early, 900));
+  const early = () => { // one at a time, whenever the page has nothing else to do
+    const list = [["clack"], ...Array.from({ length: 11 }, (_, i) => ["koto", i]), ["don"], ["pon"], ["slash"], ["charge"], ["aura", 0], ["aura", 1], ...(window.Portfolio?.yo ? [] : [["yo"]])], idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 40);
+    const next = () => { const one = on && AC && list.shift(); if (!one) return; get(...one); idle(next); }; idle(next);
+  }; addEventListener("load", () => setTimeout(early, 900));
   /* a string for everything you can point at. The note follows its place in the row, so moving along plays a tune */
   const HOVER = "a, button, summary, label, .strip, .game-media, .screen, [role=button], [role=tab], [data-koto]"; let last = null;
   document.addEventListener("pointerover", (e) => {

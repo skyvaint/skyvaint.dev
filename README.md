@@ -74,3 +74,7 @@ python dev_server.py          # same, but the form is a dry run and only prints
 ## Deploy
 
 Commit and push to `main` of `skyvaint/skyvaint.dev`. GitHub Pages publishes it to skyvaint.com within a minute or two. Keep the `CNAME` file.
+
+## Performance mode
+
+The button at the bottom right of every page (`assets/fx.js`, styles at the end of `assets/style.css`) swaps the 3D scene for pictures of it in `assets/still/`, plays one clip at a time and uses simple page switches. It turns itself on when the device is weak (a guess in each page's `<head>`), when there is no usable graphics card, or when the scene measures itself as too slow (`assets/scene.js`). What a visitor picks by hand is remembered and always wins.
