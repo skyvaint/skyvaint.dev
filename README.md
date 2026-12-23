@@ -24,6 +24,8 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 | `assets/dev.js`, `assets/dev.css`, `assets/dev/` | The dev pages: live versions from GitHub, page switch, small tools, look and app pictures |
 | `assets/sound.js` | Sounds of the whole site, calculated in the browser: drums, wooden blocks, a blade, a beam, and the koto string on everything you point at. The YOOOO between pages is a recording: `yo` and `yoHit` in `portfolio.js` |
 | `assets/gate.js` | The PORTFOLIO / DEV GROUNDS entrance, and the way between the two |
+| `gudinland/` | **The Les Gudins manga**: one folder per scan (`00.webp` is the cover, then `01.webp`, `02.webp` ...). To add one, drop its pages in, add it to `gudinland/_src/scans.json` and run `python build_gudinland.py` |
+| `assets/gudinland.css`, `assets/gudinland.js` | The manga shelf and the right-to-left reader |
 | `dev_server.py` | Local preview that imitates both routes |
 
 ## Edit content
