@@ -1,6 +1,6 @@
 {
   "scans": [
     { "n": 1, "title": "Crystal Zero", "date": "23 December 2026", "text": "Marouane wants the crystal that keeps the islands in the sky. Younesu is in the way, and he isn’t alone in his own head.", "note": "Same story as episode 1" },
-    { "n": 2, "title": "La Sentence", "date": "23 December 2026", "text": "Skyvainto won’t give the body back. The eight have to vote: does Younesu live, or disappear with him?", "note": "Not animated yet" }
+    { "n": 2, "hidden": true, "title": "La Sentence", "date": "23 December 2026", "text": "Skyvainto won’t give the body back. The eight have to vote: does Younesu live, or disappear with him?", "note": "Not animated yet" }
   ]
 }

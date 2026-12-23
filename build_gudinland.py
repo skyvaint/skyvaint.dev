@@ -4,6 +4,7 @@
 
 To add a scan: put its pages in gudinland/<n>/ as 00.webp (cover), 01.webp, 02.webp ...,
 add it to gudinland/_src/scans.json and run this. Never edit the built index.html files.
+A scan with "hidden": true is built but not linked anywhere: only its direct address opens it.
 Raise V after changing assets/gudinland.css or .js so visitors get the new version.
 """
 import glob
@@ -13,7 +14,7 @@ import os
 
 from build_dev import GUESS, V as SITE
 
-V = 1
+V = 2
 ROOT = os.path.dirname(os.path.abspath(__file__))
 HOME = os.path.join(ROOT, "gudinland")
 FONTS = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Protest+Revolution&amp;display=swap"
@@ -27,7 +28,7 @@ HEAD = """<!doctype html>
   <title>{title}</title>
   <meta name="description" content="{desc}">
   <meta name="theme-color" content="#000000">
-  {guess}
+{robots}  {guess}
   <link rel="icon" type="image/png" href="/assets/brand/favicon.png">
   <meta property="og:type" content="{kind}">
   <meta property="og:site_name" content="skyvaint">
@@ -68,7 +69,7 @@ LIBRARY = """  <link rel="stylesheet" href="/assets/style.css?v={site}">
   <main id="main" data-page="gudinland" data-word="Gudinland">
 <section class="gd-hero" data-tone="black" aria-label="Gudinland">
   <img class="gd-splash" src="/gudinland/splash.webp" alt="Younesu’s face split in two: his own on the left, Skyvainto’s on the right" width="1400" height="1160" fetchpriority="high">
-  <div class="shell gd-copy" data-quiet><h1 class="title">Gudin&shy;land.</h1><p class="hero-text">Les Gudins, the manga. Every scan is here.</p><div class="actions"><a class="btn" href="/gudinland/{last}/" data-resume><span>Read scan {last}</span></a><a class="link" href="/gudinland/1/"><span>Start from scan 1</span></a></div></div>
+  <div class="shell gd-copy" data-quiet><h1 class="title">Gudin&shy;land.</h1><p class="hero-text">Les Gudins, the manga. Every scan is here.</p><div class="actions"><a class="btn" href="/gudinland/{last}/" data-resume><span>Read scan {last}</span></a>{first}</div></div>
 </section>
 <section class="sec gd-shelf" id="scans" data-tone="black" aria-labelledby="gd-title">
   <div class="shell">
@@ -135,17 +136,18 @@ def main():
     scans = json.load(open(os.path.join(HOME, "_src", "scans.json"), encoding="utf-8"))["scans"]
     for s in scans:
         s["pages"] = len(glob.glob(os.path.join(HOME, str(s["n"]), "[0-9][0-9].webp")))
-    last = scans[-1]["n"]
+    shown = [s for s in scans if not s.get("hidden")]
+    last = shown[-1]["n"]
     esc = {s["n"]: {k: html.escape(v) if isinstance(v, str) else v for k, v in s.items()} for s in scans}
     scripts = "\n".join(f'  <script defer src="/assets/{x}.js?v={SITE}"></script>' for x in ["fx", "ink-gl", "scene", "strokes", "mesh", "melt", "sound", "gate", "dev"])
     head = lambda **k: HEAD.format(guess=GUESS, fonts=FONTS, **k)
-    write(os.path.join(HOME, "index.html"), head(title="Gudinland, the Les Gudins manga", desc="Read every scan of Les Gudins, the manga by skyvaint.", kind="website", path="/gudinland/", image="/gudinland/share.jpg")
-          + LIBRARY.format(site=SITE, v=V, scripts=scripts, last=last, nav="".join(f'<a href="/gudinland/{n}/">Scan {n}</a>' for n in esc), cards="\n".join(CARD.format(**esc[n]) for n in reversed(esc))))
+    write(os.path.join(HOME, "index.html"), head(title="Gudinland, the Les Gudins manga", desc="Read every scan of Les Gudins, the manga by skyvaint.", kind="website", robots="", path="/gudinland/", image="/gudinland/share.jpg")
+          + LIBRARY.format(site=SITE, v=V, scripts=scripts, last=last, first='<a class="link" href="/gudinland/1/"><span>Start from scan 1</span></a>' if last != 1 else "", nav="".join(f'<a href="/gudinland/{n}/">Scan {n}</a>' for n in [s["n"] for s in shown]), cards="\n".join(CARD.format(**esc[n]) for n in [s["n"] for s in reversed(shown)])))
     for i, s in enumerate(scans):
-        e, nxt = esc[s["n"]], scans[i + 1]["n"] if i + 1 < len(scans) else None
+        e, nxt = esc[s["n"]], next((x["n"] for x in scans[i + 1:] if not x.get("hidden")), None)
         images = "\n".join(f'    <img src="/gudinland/{e["n"]}/{p:02d}.webp" alt="Scan {e["n"]}, {"cover" if p == 0 else f"page {p}"}" width="1400" height="2000"{"" if p < 2 else " loading=lazy"} decoding="async">' for p in range(e["pages"]))
         end = f'<p>End of scan {e["n"]}.</p><a class="rd-btn" href="/gudinland/{nxt}/">Read scan {nxt}</a>' if nxt else f'<p>End of scan {e["n"]}. The next one isn’t out yet.</p><a class="rd-btn" href="/gudinland/">All scans</a>'
-        write(os.path.join(HOME, str(e["n"]), "index.html"), head(title=f'Scan {e["n"]}: {e["title"]}, Les Gudins', desc=e["text"], kind="article", path=f'/gudinland/{e["n"]}/', image=f'/gudinland/{e["n"]}/share.jpg')
+        write(os.path.join(HOME, str(e["n"]), "index.html"), head(title=f'Scan {e["n"]}: {e["title"]}, Les Gudins', desc=e["text"], kind="article", robots='  <meta name="robots" content="noindex">\n' if s.get("hidden") else "", path=f'/gudinland/{e["n"]}/', image=f'/gudinland/{e["n"]}/share.jpg')
               + READER.format(v=V, max=e["pages"] - 1, images=images, end=end, **{k: e[k] for k in ("n", "title", "pages")}))
         print("scan", e["n"], e["pages"], "pages")
 
