@@ -5,6 +5,7 @@
 To add a scan: put its pages in gudinland/<n>/ as 00.webp (cover), 01.webp, 02.webp ...,
 add it to gudinland/_src/scans.json and run this. Never edit the built index.html files.
 A scan with "hidden": true is built but not linked anywhere: only its direct address opens it.
+Gudinland itself is an unlisted page: nothing on the rest of the site links to it and search engines are told to skip it.
 Raise V after changing assets/gudinland.css or .js so visitors get the new version.
 """
 import glob
@@ -141,13 +142,13 @@ def main():
     esc = {s["n"]: {k: html.escape(v) if isinstance(v, str) else v for k, v in s.items()} for s in scans}
     scripts = "\n".join(f'  <script defer src="/assets/{x}.js?v={SITE}"></script>' for x in ["fx", "ink-gl", "scene", "strokes", "mesh", "melt", "sound", "gate", "dev"])
     head = lambda **k: HEAD.format(guess=GUESS, fonts=FONTS, **k)
-    write(os.path.join(HOME, "index.html"), head(title="Gudinland, the Les Gudins manga", desc="Read every scan of Les Gudins, the manga by skyvaint.", kind="website", robots="", path="/gudinland/", image="/gudinland/share.jpg")
+    write(os.path.join(HOME, "index.html"), head(title="Gudinland, the Les Gudins manga", desc="Read every scan of Les Gudins, the manga by skyvaint.", kind="website", robots='  <meta name="robots" content="noindex">\n', path="/gudinland/", image="/gudinland/share.jpg")
           + LIBRARY.format(site=SITE, v=V, scripts=scripts, last=last, first='<a class="link" href="/gudinland/1/"><span>Start from scan 1</span></a>' if last != 1 else "", nav="".join(f'<a href="/gudinland/{n}/">Scan {n}</a>' for n in [s["n"] for s in shown]), cards="\n".join(CARD.format(**esc[n]) for n in [s["n"] for s in reversed(shown)])))
     for i, s in enumerate(scans):
         e, nxt = esc[s["n"]], next((x["n"] for x in scans[i + 1:] if not x.get("hidden")), None)
         images = "\n".join(f'    <img src="/gudinland/{e["n"]}/{p:02d}.webp" alt="Scan {e["n"]}, {"cover" if p == 0 else f"page {p}"}" width="1400" height="2000"{"" if p < 2 else " loading=lazy"} decoding="async">' for p in range(e["pages"]))
         end = f'<p>End of scan {e["n"]}.</p><a class="rd-btn" href="/gudinland/{nxt}/">Read scan {nxt}</a>' if nxt else f'<p>End of scan {e["n"]}. The next one isn’t out yet.</p><a class="rd-btn" href="/gudinland/">All scans</a>'
-        write(os.path.join(HOME, str(e["n"]), "index.html"), head(title=f'Scan {e["n"]}: {e["title"]}, Les Gudins', desc=e["text"], kind="article", robots='  <meta name="robots" content="noindex">\n' if s.get("hidden") else "", path=f'/gudinland/{e["n"]}/', image=f'/gudinland/{e["n"]}/share.jpg')
+        write(os.path.join(HOME, str(e["n"]), "index.html"), head(title=f'Scan {e["n"]}: {e["title"]}, Les Gudins', desc=e["text"], kind="article", robots='  <meta name="robots" content="noindex">\n', path=f'/gudinland/{e["n"]}/', image=f'/gudinland/{e["n"]}/share.jpg')
               + READER.format(v=V, max=e["pages"] - 1, images=images, end=end, **{k: e[k] for k in ("n", "title", "pages")}))
         print("scan", e["n"], e["pages"], "pages")
 

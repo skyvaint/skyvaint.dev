@@ -67,7 +67,7 @@ SHELL = """<!doctype html>
     <a class="brand" href="/dev/" aria-label="skyvaint, dev grounds"><img src="/assets/brand/favicon.png" width="30" height="30" alt="">skyvaint<i>dev</i></a>
     <button class="nav-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu</button>
     <nav id="navigation" aria-label="Main navigation">
-      {nav}<a href="/gudinland/">Gudinland</a><a class="mobile-contact" href="/">Portfolio</a>
+      {nav}<a class="mobile-contact" href="/">Portfolio</a>
     </nav>
     <button class="sound-toggle" type="button" aria-pressed="true">Sound on</button>
     <a class="btn btn-sm header-cta" href="/"><span>Portfolio</span></a>
