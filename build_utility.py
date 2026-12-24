@@ -157,6 +157,8 @@ def main():
         if name in done or name in SKIP:
             continue
         done[name] = text = load(name)
+        if name.endswith(".css"):  # styles that bring in other styles
+            todo += [posixpath.normpath(posixpath.join(posixpath.dirname(name), t)) for t in re.findall(r"""@import\s+(?:url\()?['"]?([\w./-]+\.css)""", text)]
         if not name.endswith(".js"):
             continue
         here = posixpath.dirname(name)
