@@ -143,7 +143,7 @@ def main():
     scripts = "\n".join(f'  <script defer src="/assets/{x}.js?v={SITE}"></script>' for x in ["fx", "ink-gl", "scene", "strokes", "mesh", "melt", "sound", "gate", "dev"])
     head = lambda **k: HEAD.format(guess=GUESS, fonts=FONTS, **k)
     write(os.path.join(HOME, "index.html"), head(title="Gudinland, the Les Gudins manga", desc="Read every scan of Les Gudins, the manga by skyvaint.", kind="website", robots='  <meta name="robots" content="noindex">\n', path="/gudinland/", image="/gudinland/share.jpg")
-          + LIBRARY.format(site=SITE, v=V, scripts=scripts, last=last, first='<a class="link" href="/gudinland/1/"><span>Start from scan 1</span></a>' if last != 1 else "", nav="".join(f'<a href="/gudinland/{n}/">Scan {n}</a>' for n in [s["n"] for s in shown]), cards="\n".join(CARD.format(**esc[n]) for n in [s["n"] for s in reversed(shown)])))
+          + LIBRARY.format(site=SITE, v=V, scripts=scripts, last=last, first='<a class="link" href="/gudinland/1/"><span>Start from scan 1</span></a>' if last != 1 else "", nav="".join(f'<a href="/gudinland/{n}/">Scan {n}</a>' for n in ([s["n"] for s in shown] if len(shown) < 5 else [shown[0]["n"], last])) + ('<a href="#scans">All scans</a>' if len(shown) > 4 else ""), cards="\n".join(CARD.format(**esc[n]) for n in [s["n"] for s in reversed(shown)])))
     for i, s in enumerate(scans):
         e, nxt = esc[s["n"]], next((x["n"] for x in scans[i + 1:] if not x.get("hidden")), None)
         images = "\n".join(f'    <img src="/gudinland/{e["n"]}/{p:02d}.webp" alt="Scan {e["n"]}, {"cover" if p == 0 else f"page {p}"}" width="1400" height="2000"{"" if p < 2 else " loading=lazy"} decoding="async">' for p in range(e["pages"]))
