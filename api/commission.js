@@ -47,7 +47,7 @@ module.exports = async function handler(req, res) {
   const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) return send(res, 429, { error: "Too many requests — try again in a few minutes." });
+  if (recent.length >= MAX_PER_WINDOW) return send(res, 429, { error: "Too many requests. Try again in a few minutes." });
 
   const data = {
     name: clean(body.name, 60),

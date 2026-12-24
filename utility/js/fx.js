@@ -72,7 +72,7 @@ export function scramble(node, text = node.textContent, { speed = 1, delay = 0 }
 
 // A number that counts up to its value, then stays exact. format turns the running value into text.
 export function countUp(node, value, { ms = 1100, format = (v) => Math.round(v).toLocaleString('en') } = {}) {
-  if (!node) return; if (!Number.isFinite(value) || document.body.classList.contains('calm')) { node.textContent = Number.isFinite(value) ? format(value) : '—'; return; }
+  if (!node) return; if (!Number.isFinite(value) || document.body.classList.contains('calm')) { node.textContent = Number.isFinite(value) ? format(value) : '-'; return; }
   cancelAnimationFrame(node._cnt || 0); const from = Number(node.dataset.n || 0), t0 = performance.now(); node.dataset.n = value;
   const step = (now) => { const k = Math.min(1, (now - t0) / ms), e = 1 - (1 - k) ** 4; node.textContent = format(from + (value - from) * e); if (k < 1) node._cnt = requestAnimationFrame(step); else node.textContent = format(value); };
   node._cnt = requestAnimationFrame(step);

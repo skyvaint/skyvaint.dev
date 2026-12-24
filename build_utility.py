@@ -142,6 +142,8 @@ def main():
         if name != "js/audio.js" and path not in there:
             sys.exit(f"{tag} has no {path}")
         text = git(repo, "show", f"{tag}:{path}").decode("utf8").replace("\r\n", "\n")
+        if name.endswith(".js"):
+            text = text.replace("\\u2014", "-").replace("—", "-")  # the site has no long dashes
         for old, new in PATCHES.get(name, []):
             if text.count(old) != 1:
                 sys.exit(f"{name}: found {text.count(old)} times instead of once, so this version needs a new patch:\n  {old[:140]}")
@@ -149,6 +151,7 @@ def main():
         return text
 
     todo = ["index.html", *NAMED, "js/main.js"]
+    needs = {}  # what each script always loads
     while todo:
         name = todo.pop()
         if name in done or name in SKIP:
@@ -163,11 +166,23 @@ def main():
             if target in SKIP:
                 sys.exit(f"{name} always loads {target}, which is left out")
             todo.append(target)
+            needs.setdefault(name, []).append(target)
         later = re.findall(r"""import\(\s*['"](\.[^'"]+)['"]\s*\)""", text) + re.findall(r"""new URL\(\s*['"]([\w./-]+)['"],\s*import\.meta\.url""", text)
         todo += [posixpath.normpath(posixpath.join(here, t)) for t in later]
         todo += [f"css/{c}.css" for c in re.findall(r"""href="css/(\w+)\.css""", text)]
         if name == "js/luau/course.js":
             todo += [f"js/luau/course-{n}.md" for n in re.findall(r"\['(\w+)', '\w+'\]", text.split("const FILES", 1)[1].split("\n", 1)[0])]
+    # The browser would find the scripts one layer at a time, waiting for each. Named here, they all come at once.
+    first, line = [], ["js/main.js"]
+    while line:
+        n = line.pop(0)
+        if n not in first:
+            first.append(n)
+            line += needs.get(n, [])
+    mark = '<link rel="modulepreload" href="js/sky.js">'
+    if done["index.html"].count(mark) != 1:
+        sys.exit("index.html: no place for the preloads")
+    done["index.html"] = done["index.html"].replace(mark, "\n".join(f'<link rel="modulepreload" href="{n}">' for n in [*first, "js/web.js"]))
     unused = set(PATCHES) - set(done)
     if unused:
         sys.exit(f"Patched but not used: {', '.join(sorted(unused))}")

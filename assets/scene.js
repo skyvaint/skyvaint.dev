@@ -563,8 +563,8 @@
       if (!alive) return; requestAnimationFrame(frame); if (document.hidden || !loaded) { last = 0; return; }
       if (dirty) { dirty = false; measure(); if (lettersIn) words(); }
       const y = scrollY; if (!tested) { test(now, y); lastY = y; return; } if (!born) born = y > H * .4 ? -1e5 : now;
-      // while nobody touches the page 60 frames a second are plenty, and 30 when another window is in use
-      if (y !== lastY || drag) awake = now; const gap = last ? now - last : 16, rest = now - awake > 1600 && now - born > 4000, elsewhere = rest && !document.hasFocus(); if (rest && last && gap < (elsewhere ? 30 : 10.5)) return;
+      // while nobody touches the page 60 frames a second are plenty, and 30 after eight seconds of that or when another window is in use
+      if (y !== lastY || drag) awake = now; const gap = last ? now - last : 16, rest = now - awake > 1600 && now - born > 4000, elsewhere = rest && (now - awake > 8000 || !document.hasFocus()); if (rest && last && gap < (elsewhere ? 30 : 10.5)) return;
       const dt = Math.min(.033, gap / 1000), dy = y - lastY, start = performance.now(), calm = !elsewhere && gap < 400 && !window.Mesh?.busy; last = now; lastY = y; T += dt; const v = think(now, dt, y, dy);
       if (calm) { const g = Math.min(gap, 60); jitter += (Math.abs(g - pace) - jitter) * .03; pace += (g - pace) * .03; }
       if (calm && pace > 21 && now > checkAt) judge(v, now); else if (calm && level && pace < 18 && now - lowered > wait) raise(v, now); else { render(v); busy += (performance.now() - start - busy) * .05; } api.ready = true;

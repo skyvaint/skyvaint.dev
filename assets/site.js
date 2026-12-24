@@ -33,9 +33,9 @@ function outLink(label, href, className) {
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const full = new Intl.NumberFormat("en");
 const fmt = {
-  compact: (n) => (n == null ? "—" : compact.format(n)),
-  full: (n) => (n == null ? "—" : full.format(Math.round(n))),
-  pct: (n) => (n == null ? "—" : Math.round(n) + "%"),
+  compact: (n) => (n == null ? "-" : compact.format(n)),
+  full: (n) => (n == null ? "-" : full.format(Math.round(n))),
+  pct: (n) => (n == null ? "-" : Math.round(n) + "%"),
 };
 
 /* Count a number up/down to its new value. */
@@ -175,16 +175,16 @@ function renderGames() {
     if (g.status === "upcoming") { renderUpcoming(g); continue; }
     const card = el("article", "game-card"), inner = el("div", "game-inner");
 
-    const num = el("div", "game-num"), visits = el("b", null, "—"), under = el("span", null, "visits"), live = el("span", "live-pill"), liveNum = el("b", null, "—");
+    const num = el("div", "game-num"), visits = el("b", null, "-"), under = el("span", null, "visits"), live = el("span", "live-pill"), liveNum = el("b", null, "-");
     live.append(liveNum, " playing now"); under.append(live); num.append(visits, under);
 
     const body = el("div", "game-body"), head = el("div", "game-head"), titles = el("div");
     const icon = el("img", "game-icon"); icon.src = `assets/games/${g.universeId}-icon.webp`; icon.alt = ""; icon.width = 64; icon.height = 64; icon.loading = "lazy";
     titles.append(el("h3", "game-name", g.name), roleOf(g)); head.append(icon, titles);
     const stats = el("div", "game-stats");
-    const stat = (label) => { const s = el("div", "gstat"), b = el("b", null, "—"); s.append(el("span", null, label), b); stats.append(s); return b; };
+    const stat = (label) => { const s = el("div", "gstat"), b = el("b", null, "-"); s.append(el("span", null, label), b); stats.append(s); return b; };
     const favs = stat("Favorites"), rating = stat("Player rating"), peak = stat(g.peakCcu ? "Peak CCU" : "Status");
-    peak.textContent = g.peakCcu ? fmt.compact(g.peakCcu) : (g.ccuNote || "—");
+    peak.textContent = g.peakCcu ? fmt.compact(g.peakCcu) : (g.ccuNote || "-");
     const bar = el("div", "hp-bar"), fill = el("i"); bar.append(fill);
     const foot = el("div", "game-foot"), more = el("button", "link"); more.type = "button"; more.append(el("span", null, "Details")); foot.append(outLink("Play", `https://www.roblox.com/games/${g.placeId}`, "btn btn-sm"), more);
     body.append(head); if (g.blurb) body.append(el("p", "game-blurb", g.blurb)); body.append(stats, foot); rating.parentElement.prepend(bar);
@@ -330,7 +330,7 @@ function openGame(g) {
     gameDialogContent.append(row); stage.show(0);
   }
   const s = statOf(g), total = (s.up || 0) + (s.down || 0), stats = el("div", "dlg-stats");
-  [["Visits", fmt.compact(s.visits)], ["Playing now", fmt.full(s.playing)], ["Favorites", fmt.compact(s.favorites)], ["Rating", fmt.pct(total ? (s.up / total) * 100 : null)], [g.peakCcu ? "Peak CCU" : "Status", g.peakCcu ? fmt.compact(g.peakCcu) : g.ccuNote || "—"]]
+  [["Visits", fmt.compact(s.visits)], ["Playing now", fmt.full(s.playing)], ["Favorites", fmt.compact(s.favorites)], ["Rating", fmt.pct(total ? (s.up / total) * 100 : null)], [g.peakCcu ? "Peak CCU" : "Status", g.peakCcu ? fmt.compact(g.peakCcu) : g.ccuNote || "-"]]
     .forEach(([k, v]) => { const d = el("div", "gstat"); d.append(el("span", null, k), el("b", null, v)); stats.append(d); });
   const actions = el("div", "actions"), hire = el("a", "link"); hire.href = "#commission"; hire.append(el("span", null, "Build one with me"));
   actions.append(outLink("Play on Roblox", `https://www.roblox.com/games/${g.placeId}`, "btn"), hire);
@@ -659,7 +659,7 @@ async function sendDirect(p) {
     }],
   };
   const r = await fetch(window.Relay() + "?wait=true", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (r.status === 429) throw new Error("Too many requests — try again in a minute.");
+  if (r.status === 429) throw new Error("Too many requests. Try again in a minute.");
   if (!r.ok) throw new Error("Couldn’t deliver the message right now.");
 }
 
@@ -678,7 +678,7 @@ form.addEventListener("submit", async (e) => {
   };
   // bots: honeypot filled or submitted faster than a person could type
   if (payload.website || payload.t < 3000) { done(); return; }
-  if (rateLimited()) { setStatus("", true, `You’ve sent a few already — give it a few minutes, or ${discordFallback}.`); return; }
+  if (rateLimited()) { setStatus("", true, `You’ve sent a few already. Give it a few minutes, or ${discordFallback}.`); return; }
   form.classList.add("is-sending");
   setStatus("Sending…");
   try {
@@ -697,7 +697,7 @@ form.addEventListener("submit", async (e) => {
     markSent();
     done();
   } catch (err) {
-    if (err.offline) setStatus("", true, `The form isn’t connected on this host yet — ${discordFallback}.`);
+    if (err.offline) setStatus("", true, `The form isn’t connected on this host yet. ${discordFallback}.`);
     else setStatus("", true, `${err.message === "Failed to fetch" ? "Couldn’t reach the server." : err.message} You can also ${discordFallback}.`);
   } finally {
     form.classList.remove("is-sending");
