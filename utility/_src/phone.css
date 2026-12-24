@@ -1,0 +1,54 @@
+/* The app was laid out for a desktop window. On a phone every place becomes one column that scrolls as a whole, and the
+   lists at the side become a row you can push along. Written for skyvaint.com; the rest of the styles come from the app. */
+@media (max-width: 760px) {
+  body #place { padding: 2.4rem 1.1rem 3.6rem; }
+  body #place .bar { flex-wrap: wrap; height: auto; min-height: 3.4rem; gap: .3rem 1rem; padding-bottom: .5rem; }
+  body #place .bar .views { flex: 1; min-width: 0; }
+  body #place .bar .right:not(:empty) { flex: 1 0 100%; margin: 0; flex-wrap: wrap; gap: .5rem .9rem; }
+
+  body #place .body { display: block; overflow: hidden auto; overscroll-behavior: contain; padding: .4rem 0 2rem; }
+  body #place .body > *, body #place .body > .lb > *, body #place .body > .cl-l > * { height: auto; min-width: 0; max-width: 100%; }
+  body #place .body .scroll { height: auto; overflow: visible; mask: none; padding: 0 0 1.4rem; }
+  body #place :is(.lb, .cl-l, .cl-ask, .rs-code, .lb-duo, .lb-scr, .com-one, .ds-in, .lib-in) { display: block; }
+  body #place :is(.cl-ask, .rs-code, .lb-duo, .com-one) > * + * { margin-top: 1.4rem; }
+  body #place :is(.lb-on, .cl-on, .gmain, .xs, .kit-pane, .lib-r) { padding-left: 0; }
+
+  /* lists at the side */
+  body #place :is(.lb-nav > div, .glist, .xs-nav, .kit-nav) { display: flex; gap: .4rem 1.3rem; overflow: auto hidden; margin: 0 0 1.1rem; padding: 0 0 .5rem; border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  body #place :is(.lb-nav > div, .glist, .xs-nav, .kit-nav) > * { flex: none; width: auto; border: 0; padding: .5rem 0; white-space: nowrap; translate: none; }
+  body #place :is(.lb-g, .lb-t small, .xs-v small, .kit-t small, .glist .gap, .glist button::before) { display: none; }
+  body #place .lb-t { gap: .5rem; } body #place .groups { gap: .5rem; }
+  body #place .cl-l > .cl-nav { display: none; } /* the course itself is the list */
+  body #place .lib-l .lib-list { max-height: 34vh; overflow: auto; }
+
+  /* the Lab's tools */
+  body #place .lb-s { grid-template-columns: minmax(0, 1fr); } body #place .lb-s > *, body #place .lb-row > * { min-width: 0; max-width: 100%; }
+  body #place .lb-n.wide { flex: 1 0 100%; } body #place .seg { justify-content: flex-start; }
+  body #place .lb-f { grid-auto-flow: row; grid-template-columns: 1fr 1fr; } body #place .lb-f > div { min-width: 0; border-left: 0; padding: .8rem .6rem .8rem 0; }
+  body #place .lb-keys { overflow: auto hidden; }
+  body #place .xs-links { flex-wrap: wrap; } body #place .xs-cred h2 { gap: .12em; }
+
+  /* the course: names under each other instead of stars on a line */
+  body #place .cl-top { flex-wrap: wrap; } body #place .cl-top > .grow { flex: 1 0 100%; }
+  body #place .cl-lv { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: .4rem 1.2rem; }
+  body #place .cl-u { display: block; height: auto; padding: 1rem 0; }
+  body #place .cl-sky { height: auto; display: grid; margin-top: .5rem; } body #place .cl-sky svg { display: none; }
+  body #place .cl-star { position: relative; left: 0 !important; width: 100%; height: 2.5rem; margin: 0; display: flex; align-items: center; gap: .9rem; text-align: left; }
+  body #place .cl-star i { position: relative; left: .5rem; top: 0; translate: none; flex: none; } body #place .cl-star :is(i::before, i::after) { display: none; }
+  body #place .cl-star span { position: static; height: auto; font-size: 1.02rem; padding-left: .5rem; }
+
+  /* work */
+  body #place .run { flex-wrap: wrap; } body #place .run > .grow { flex: 1 0 55%; }
+  body #place .board { grid-template-columns: 1fr; gap: .8rem; } body #place .board .drop { min-height: 3rem; padding-bottom: .8rem; }
+  body #place .cal { font-size: .8rem; } body #place .cal-h { flex-wrap: wrap; } body #place .day { min-width: 0; overflow: hidden; }
+  body #place .lk-grid { grid-template-columns: 1fr; }
+  body .fields { grid-template-columns: 1fr !important; } body .fields > * { grid-column: auto !important; }
+
+  /* one setting: the control under its words */
+  body #place .gin .row, body #place .xs .row { grid-template-columns: minmax(0, 1fr); } body #place .gin .row .ctl, body #place .xs .row .ctl { justify-self: start; flex-wrap: wrap; max-width: 100%; }
+  body #place .row.slim { grid-template-columns: minmax(0, 1fr) auto; }
+
+  /* the menu and the line at the bottom: no keys to press here, the words can be tapped */
+  body #home:not(.orbit, .tiles) #words { left: 50%; }
+  body #foot { left: 1.1rem; right: 1.1rem; bottom: 1rem; } body #foot .hint kbd { display: none; } body #status { display: none; } body #hints { gap: 1.6rem; }
+}

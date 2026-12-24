@@ -21,6 +21,7 @@ Portfolio and commission site for skyvaint, a Roblox developer. It's plain HTML,
 | `api/stats.js` | `GET /api/stats?ids=…`: live Roblox players, visits, favorites and likes, cached for 60s |
 | `api/commission.js` | `POST /api/commission`: validates the form and posts it to the Discord webhook |
 | `dev/_src/` | **Text of the dev grounds** (`/dev/`, utility, updates, about, profiles, links, FAQ). `build_dev.py` turns it into the pages |
+| `utility/` | **skyvaint utility in the browser** (`/utility/`). Built by `build_utility.py` from a released version of the app; only `utility/_src/` is written by hand |
 | `assets/dev.js`, `assets/dev.css`, `assets/dev/` | The dev pages: live versions from GitHub, page switch, small tools, look and app pictures |
 | `assets/sound.js` | Sounds of the whole site, calculated in the browser: drums, wooden blocks, a blade, a beam, and the koto string on everything you point at. The YOOOO between pages is a recording: `yo` and `yoHit` in `portfolio.js` |
 | `assets/gate.js` | The PORTFOLIO / DEV GROUNDS entrance, and the way between the two |
@@ -49,6 +50,19 @@ python build_dev.py --notes   # also saves the newest release notes, shown when 
 ```
 
 New versions of skyvaint utility show up by themselves. After changing a file in `assets/`, raise `V` in `build_dev.py` together with the number in `index.html`.
+
+## The utility in the browser
+
+`/utility/` is the app's own page with `utility/_src/web.js` in the place of Windows. It has Classes, Lab, Work, Time and Settings; everything that needs Windows is left out (`utility/_src/trim.js`). What a visitor does is kept in their browser and sent nowhere.
+
+After a new version of the app is released:
+
+```
+python build_utility.py <GameLauncher folder>          # the newest released version
+python build_utility.py <GameLauncher folder> v4.3.1   # or a chosen one
+```
+
+It reads the released version from the app's Git history, never unfinished files. If the app changed in a place the build depends on, it stops, says where, and changes nothing. Edit `PATCHES` in `build_utility.py`, never the built files.
 
 ## Motion and weak devices
 
